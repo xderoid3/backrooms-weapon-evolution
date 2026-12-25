@@ -1,0 +1,6 @@
+total 160
+drwxrwxrwx  4 user user   4096 Dec 25 22:44 .
+drwxr-xr-x 52 user user   4096 Dec 25 22:40 ..
+-rw-r--r--  1 user user 143371 Dec 25 23:26 index.html
+drwxr-xr-x  2 user user   4096 Dec 25 23:28 .tmp-tool-results
+drwxr-xr-x  3 user user   4096 Dec 25 22:42 vendor
