@@ -1696,7 +1696,7 @@ function buildSmiler() {
     socket.position.set(sgn * 0.072, 2.085, -0.150);
     socket.scale.set(1.1, 1.15, 0.5);
     bob.add(socket);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.040, 12, 10), eyeMat);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), eyeMat);
     eye.position.set(sgn * 0.072, 2.085, -0.172);
     bob.add(eye);
     const halo = new THREE.Mesh(
@@ -1711,9 +1711,9 @@ function buildSmiler() {
   // 发光嘴：一条完整微笑弧 + 弧上的牙
   const mouth = new THREE.Group();
   mouth.position.set(0, 1.975, -0.170);
-  const R = 0.138;
-  const A0 = THREE.MathUtils.degToRad(198);
-  const A1 = THREE.MathUtils.degToRad(342);
+  const R = 0.152;
+  const A0 = THREE.MathUtils.degToRad(192);
+  const A1 = THREE.MathUtils.degToRad(348);
 
   const cavity = new THREE.Mesh(new THREE.CircleGeometry(0.155, 26),
     new THREE.MeshBasicMaterial({ color: 0x060303 }));
@@ -1721,7 +1721,7 @@ function buildSmiler() {
   mouth.add(cavity);
 
   const glowBand = new THREE.Mesh(
-    new THREE.TorusGeometry(R, 0.017, 8, 28, A1 - A0),
+    new THREE.TorusGeometry(R, 0.021, 8, 30, A1 - A0),
     new THREE.MeshBasicMaterial({ color: 0xfff6d2 })
   );
   glowBand.rotation.z = A0;
