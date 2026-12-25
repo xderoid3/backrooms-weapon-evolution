@@ -2663,8 +2663,21 @@ function initParticles() {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(particleState.color, 3));
   geo.setAttribute('size', new THREE.BufferAttribute(particleState.size, 1));
+  // 柔和圆点贴图：避免默认方块点精灵
+  const pc = document.createElement('canvas');
+  pc.width = pc.height = 64;
+  const pg2 = pc.getContext('2d');
+  const grd = pg2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.42, 'rgba(255,255,255,0.78)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  pg2.fillStyle = grd;
+  pg2.fillRect(0, 0, 64, 64);
+  const sparkTex = new THREE.CanvasTexture(pc);
+  sparkTex.colorSpace = THREE.SRGBColorSpace;
+
   const mat = new THREE.PointsMaterial({
-    size: 0.09, vertexColors: true, transparent: true, opacity: 0.95,
+    size: 0.09, map: sparkTex, vertexColors: true, transparent: true, opacity: 0.95,
     depthWrite: false, sizeAttenuation: true, blending: THREE.NormalBlending,
   });
   const pts = new THREE.Points(geo, mat);
