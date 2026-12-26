@@ -64,22 +64,26 @@
 - **本机玩家**那一行是真生效的：封号后标题页出现红色封禁提示，点「进入后室」和「沙盒模式」都进不去；解封即可恢复；「人工审核 / 数据异常」只做标记与提示
 - 纯静态单机页没有服务器，所以名录是本机数据；接入后端时把 `rosterAll()` / `setPlayerStatus()` 换成接口即可
 
-## 真服务器（免费托管 · 不是内网穿透）
-游戏端已经支持接一个**真正的 HTTP 后端**：配好地址后，封号/解封直接走接口、**立即生效**，名单存在服务器上，不再依赖 Pages 构建那 40 秒。
+## 服务器（公网真服务器 · 免注册 · 免密钥）
+游戏默认就把封禁名单放在一个**公网服务器**上，不用填地址、不用填密钥：
 
-后端代码在 `server/` 里，三份实现接口完全一致（`GET /health`、`GET /bans`、`POST /admin/status`）：
+`https://api.restful-api.dev/objects/ff808181a2289a8e01a2b2eaac263b76`
+
+- 浏览器直接打开这个地址就能看到名单 JSON（`data.players`），这是真实存在的外部服务，不是本机、不是局域网、不是隧道。
+- 读：`GET` 这个对象；写：`PATCH` 同一个对象（整份名单覆盖），写完立刻回读确认，所以**秒生效**，不用等 Pages 构建。
+- 开发者后台 → 🛰 服务器 → `测试连接` / `刷新名单`，会显示延迟（通常几十到几百 ms）和名单条数。
+- 服务器连不上时自动退回仓库文件通道，照常能玩。
+
+> 说明：这是公共测试 API，官方不保证数据永久保存，可能被重置。要**永久稳定**就把 `server/` 里的代码部署到你自己的免费账号（Deno Deploy / Cloudflare Workers，接口一致），再在 `index.html` 里把 `NET.base` / `NET.id` 指向它。
+
+## 自建服务器（可选 · 免费托管 · 不是内网穿透）
+`server/` 里三份实现接口一致（`GET /health`、`GET /bans`、`POST /admin/status`）：
 
 | 文件 | 跑在哪 | 说明 |
 | --- | --- | --- |
-| `server/deno.ts` | Deno Deploy（免费） | 自带 Deno KV，粘上去就能跑，不用建数据库 |
-| `server/worker.js` + `wrangler.toml` | Cloudflare Workers + KV（免费，10 万请求/天） | 需要建一个 KV 命名空间，绑成 `BANS` |
-| `server/local-server.js` | 任何能跑 Node 的地方 | `DEV_KEY=你的密钥 node server/local-server.js`，数据存 `server/bans.json` |
-
-任何一种都要设一个环境变量 `DEV_KEY`（自己定的开发者密钥）。部署完把地址填进游戏：
-
-开发者后台 → ⚡ **服务器** → 粘贴地址（如 `https://bwe-bans.xxx.workers.dev`）+ 开发者密钥 → `保存` → 显示「在线 · xx ms」即接通 → 之后的 `封号 / 解封` 秒生效。
-
-> 没配置服务器时，游戏自动走下面的仓库文件通道，功能不受影响。
+| `server/deno.ts` | Deno Deploy（免费） | 自带 Deno KV，粘上去就能跑 |
+| `server/worker.js` + `wrangler.toml` | Cloudflare Workers + KV（免费，10 万请求/天） | 建一个 KV 命名空间绑成 `BANS` |
+| `server/local-server.js` | 任何能跑 Node 的地方 | `DEV_KEY=密钥 node server/local-server.js` |
 
 ## 云端封禁（备用通道 · GitHub Pages 上的 bans.json）
 不是内网穿透：没有任何进程跑在个人电脑上。`bans.json` 就是“服务端数据”，所有玩家从 GitHub Pages 读同一个文件，提交后约 40 秒全网生效；完全走 GitHub 免费额度，不需要额外注册。
@@ -100,6 +104,6 @@
 - 单文件 `index.html` 承载全部样式与逻辑
 - 迷宫关卡程序化生成，墙体合并为单一几何体，实体带隐形命中盒
 - 支持桌面与移动端自适应视口（含竖屏持枪位置自适应）
-- 页面左上角 / 标题下方带版本号（当前 `v1.10`），更新后刷新可据此确认拿到的是新版
+- 页面左上角 / 标题下方带版本号（当前 `v1.11`），更新后刷新可据此确认拿到的是新版
 
 直接打开 `index.html` 或访问 GitHub Pages 即可游玩，无需构建、无需联网。

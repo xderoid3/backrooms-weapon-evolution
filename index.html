@@ -462,7 +462,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.10</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.11</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -540,8 +540,8 @@
     <h2 class="rmTitle" style="color:#c6e4ff;text-shadow:0 0 24px rgba(140,200,255,.24)">开 发 者 后 台</h2>
     <p class="rmTip">给玩家打状态：<b style="color:#ffb3b3">封号</b> / <b style="color:#a9f0c0">解封</b> /
       <b style="color:#ffd98a">人工审核</b> / <b style="color:#ffb07a">数据异常</b>。<br>
-      本作默认是纯静态页（走仓库里的 bans.json）；配了<b style="color:#9ce8d8">服务器</b>之后，
-      封号/解封走真后端、立即生效。</p>
+      封号/解封会写到<b style="color:#9ce8d8">公网服务器</b>（api.restful-api.dev 上的公开名单对象，不用填地址也不用密钥），
+      写完所有玩家<b>秒读</b>到。</p>
     <div class="devStats" id="devStats"></div>
     <div class="devBar">
       <input id="devName" class="rmInput devIn" placeholder="玩家名称" maxlength="16" autocomplete="off" />
@@ -551,19 +551,15 @@
     </div>
     <div class="cloudBox srvBox">
       <div class="cloudHead">
-        <span>⚡ 服务器（真后端 · 免费托管 · 不是内网穿透）</span>
-        <span class="cState" id="srvState">未配置</span>
+        <span>🛰 服务器 · api.restful-api.dev（公网 · 免注册 · 免密钥）</span>
+        <span class="cState" id="netState">未连接</span>
       </div>
       <div class="cloudRow">
-        <input id="srvUrl" class="rmInput devIn" placeholder="服务器地址，如 https://bwe-bans.xxx.workers.dev" autocomplete="off" spellcheck="false" />
-        <button class="pbtn b" id="btnSrvSave">保存</button>
-        <button class="pbtn" id="btnSrvTest">测试连接</button>
+        <span class="cId">名单对象 <b id="netTopic">—</b></span>
+        <button class="pbtn b" id="btnNetTest">测试连接</button>
+        <button class="pbtn" id="btnNetPull">刷新名单</button>
       </div>
-      <div class="cloudRow">
-        <input id="srvKey" class="rmInput devIn tok" type="password" placeholder="开发者密钥 DEV_KEY（只存本机）" autocomplete="off" />
-        <button class="pbtn" id="btnSrvClear">清除服务器</button>
-      </div>
-      <div class="srvHint" id="srvHint">没配置服务器时，走下面的仓库文件通道（约 40 秒生效）；配置后封号/解封秒生效、名单存在服务器上。</div>
+      <div class="srvHint" id="netHint">连接中…</div>
     </div>
     <div class="cloudBox">
       <div class="cloudHead">
@@ -5377,7 +5373,7 @@ function openDev() {
   G.state = 'dev';
   devRender();
   syncPidLine();
-  srvRender();
+  netRender();
   cloudRender();
   cloudPull(false);
 }
@@ -5470,92 +5466,133 @@ const CLOUD = {
   msg: '',
 };
 
-/* —— 真后端服务器（自建 Worker / Deno / Node，免费托管，非内网穿透） —— */
-const SRV = {
-  url: '',        // 形如 https://bwe-bans.xxx.workers.dev
-  key: '',        // 开发者密钥 DEV_KEY，只存本机
-  state: 'off',   // off | checking | ok | err
+/* —— 公用服务器：api.restful-api.dev（公开可用 · 免注册 · 免密钥 · 公网真服务器）
+   名单就存在服务器上的一个公开对象里，所有人 GET/PATCH 同一个对象，不用填地址也不用填密钥。 —— */
+const NET = {
+  base: 'https://api.restful-api.dev/objects',
+  id: 'ff808181a2289a8e01a2b2eaac263b76',
+  name: 'bwe-bans-live',
+  state: 'idle',    // idle | ok | err
   latency: 0,
+  lastAt: 0,
   msg: '',
 };
 
-function srvLoad() {
-  try {
-    SRV.url = (localStorage.getItem('bwe_srv_url') || '').trim().replace(/\/+$/, '');
-    SRV.key = (localStorage.getItem('bwe_srv_key') || '').trim();
-  } catch (e) {}
-}
-function srvSave(url, key) {
-  SRV.url = String(url == null ? SRV.url : url).trim().replace(/\/+$/, '');
-  if (key !== undefined) SRV.key = String(key || '').trim();
-  try {
-    SRV.url ? localStorage.setItem('bwe_srv_url', SRV.url) : localStorage.removeItem('bwe_srv_url');
-    SRV.key ? localStorage.setItem('bwe_srv_key', SRV.key) : localStorage.removeItem('bwe_srv_key');
-  } catch (e) {}
-  srvRender();
-}
-function srvOn() { return !!SRV.url; }
+function netUrl() { return NET.base + '/' + NET.id; }
 
-async function srvFetch(path, opts, ms) {
-  if (!SRV.url) throw new Error('还没配置服务器');
+async function netFetch(path, opts, ms) {
+  const url = path ? (NET.base + path) : netUrl();
   const ctl = new AbortController();
-  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, ms || 7000);
+  const limit = ms || 9000;
+  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, limit);
   const t0 = (performance && performance.now) ? performance.now() : Date.now();
   try {
-    const r = await fetch(SRV.url + path, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}));
-    SRV.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
+    const r = await fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}));
+    NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
     const txt = await r.text();
     let data = null;
     try { data = JSON.parse(txt); } catch (e) {}
-    if (!r.ok) throw new Error('HTTP ' + r.status + ((data && data.error) ? '：' + data.error : ''));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     return data;
   } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('超时（' + ((ms || 7000) / 1000) + ' 秒没响应）');
+    if (e && e.name === 'AbortError') throw new Error('超时（' + Math.round(limit / 1000) + ' 秒）');
     throw e;
   } finally { clearTimeout(timer); }
 }
 
-async function srvHealth(silent) {
-  if (!srvOn()) { SRV.state = 'off'; srvRender(); if (!silent) showToast('还没填服务器地址', 1800); return false; }
-  SRV.state = 'checking';
-  srvRender();
-  try {
-    const d = await srvFetch('/health', {}, 7000);
-    SRV.state = (d && d.ok) ? 'ok' : 'err';
-    SRV.msg = (d && d.ok) ? ('延迟 ' + SRV.latency + 'ms') : '返回不正常';
-  } catch (e) {
-    SRV.state = 'err';
-    SRV.msg = (e && e.message) || '连不上';
-  }
-  srvRender();
-  if (!silent) {
-    showToast(SRV.state === 'ok' ? '服务器在线 · ' + SRV.latency + 'ms' : '服务器连不上：' + SRV.msg, 2600);
-  }
-  return SRV.state === 'ok';
+async function netRead() {
+  const j = await netFetch('', {}, 9000);
+  const d = (j && j.data && typeof j.data === 'object') ? j.data : {};
+  return {
+    updated: Number(d.updated) || 0,
+    players: (d.players && typeof d.players === 'object') ? d.players : {},
+  };
 }
 
-function srvRender() {
-  const st = $('srvState');
-  if (st) {
-    const label = SRV.state === 'ok' ? '在线 · ' + SRV.latency + 'ms'
-      : SRV.state === 'checking' ? '连接中…'
-      : SRV.state === 'err' ? '连不上'
-      : SRV.url ? '待测试' : '未配置';
-    st.textContent = label;
-    st.className = 'cState' + (SRV.state === 'ok' ? ' ok' : SRV.state === 'err' ? ' err' : '');
+/* 读：直接从服务器上的公开对象取名单 */
+async function netPull(manual) {
+  CLOUD.state = 'loading';
+  cloudRender();
+  netRender();
+  try {
+    const d = await netRead();
+    CLOUD.map = d.players;
+    CLOUD.updated = d.updated;
+    NET.lastAt = d.updated;
+    CLOUD.state = 'ok';
+    CLOUD.msg = '';
+    NET.state = 'ok';
+    NET.msg = '';
+    applyCloudStatus();
+  } catch (e) {
+    CLOUD.state = 'err';
+    CLOUD.msg = (e && e.message) || '连不上服务器';
+    NET.state = 'err';
+    NET.msg = CLOUD.msg;
+    try { await cloudPullFile(false); } catch (e2) {}   // 服务器挂了就退回仓库文件，保证离线也有名单
   }
-  const u = $('srvUrl');
-  if (u && !u.value && SRV.url) u.value = SRV.url;
-  const k = $('srvKey');
-  if (k && !k.value && SRV.key) k.value = SRV.key;
-  const hint = $('srvHint');
+  cloudRender();
+  netRender();
+  if (manual) {
+    showToast(CLOUD.state === 'ok'
+      ? '服务器在线 · ' + NET.latency + 'ms · 名单 ' + Object.keys(CLOUD.map).length + ' 条'
+      : '服务器连不上：' + CLOUD.msg, 2600);
+  }
+  return CLOUD.state === 'ok';
+}
+
+/* 写：把整份名单 PATCH 到服务器上的公开对象，再回读确认（免密钥） */
+async function netPublish(players) {
+  const data = { updated: Date.now(), players: players || {} };
+  const body = JSON.stringify({ name: NET.name, data });
+  await netFetch('', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+  }, 12000);
+
+  let d = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 300 + i * 250));
+    try { d = await netRead(); } catch (e) { d = null; }
+    if (d && d.updated === data.updated) break;
+  }
+  if (!d || d.updated !== data.updated) throw new Error('写入后回读不一致（服务器可能刚被重置）');
+
+  CLOUD.map = d.players;
+  CLOUD.updated = d.updated;
+  CLOUD.state = 'ok';
+  CLOUD.msg = '';
+  NET.state = 'ok';
+  NET.msg = '';
+  NET.lastAt = d.updated;
+  return data;
+}
+
+function netKeepAlive() { /* 服务器对象长期保存，不需要续命 */ }
+
+function netRender() {
+  const st = $('netState');
+  if (st) {
+    const label = NET.state === 'ok' ? '在线 · ' + NET.latency + 'ms'
+      : NET.state === 'err' ? '连不上'
+      : '未连接';
+    st.textContent = label;
+    st.className = 'cState' + (NET.state === 'ok' ? ' ok' : NET.state === 'err' ? ' err' : '');
+  }
+  const tp = $('netTopic');
+  if (tp) tp.textContent = NET.name + ' @ restful-api.dev';
+  const hint = $('netHint');
   if (hint) {
-    hint.innerHTML = srvOn()
-      ? ('当前通道：<b style="color:#9ce8d8">真服务器</b> · ' + SRV.url + ' · 封号/解封<b>立即生效</b>')
-      : '没配置服务器时，走下面的仓库文件通道（约 40 秒生效）；配置后封号/解封秒生效、名单存在服务器上。';
+    const n = Object.keys(CLOUD.map).length;
+    const when = NET.lastAt ? new Date(NET.lastAt).toLocaleString('zh-CN', { hour12: false }) : '—';
+    hint.innerHTML = NET.state === 'err'
+      ? ('⚠ 服务器暂时连不上（' + NET.msg + '），已退回仓库文件通道，照常能玩')
+      : ('服务器：<b>api.restful-api.dev</b>（公网 · 免注册 · 免密钥）<br>名单 <b>' + n +
+         '</b> 条 · 最后更新 <b>' + when + '</b> · 封号/解封 <b>秒生效</b>');
   }
   const head = $('cloudHeadTxt');
-  if (head) head.textContent = srvOn() ? '☁ 云端封禁 · 服务器' : '☁ 云端封禁 · 仓库文件 bans.json';
+  if (head) head.textContent = '☁ 云端封禁 · 服务器名单';
 }
 
 function cloudFileUrl() {
@@ -5582,9 +5619,11 @@ function syncPidLine() {
   if (mp) mp.textContent = myPlayerId();
 }
 
-/* —— 读云端 —— */
-async function cloudPull(manual) {
-  if (srvOn()) return srvPull(manual);
+/* —— 读云端：默认走公用服务器频道 —— */
+async function cloudPull(manual) { return netPull(manual); }
+
+/* —— 仓库文件兜底（频道连不上时用） —— */
+async function cloudPullFile(manual) {
   CLOUD.state = 'loading';
   cloudRender();
   try {
@@ -5609,34 +5648,6 @@ async function cloudPull(manual) {
   return CLOUD.state === 'ok';
 }
 
-/* —— 读真服务器 —— */
-async function srvPull(manual) {
-  CLOUD.state = 'loading';
-  cloudRender();
-  try {
-    const d = await srvFetch('/bans', {}, 8000);
-    CLOUD.map = (d && d.players && typeof d.players === 'object') ? d.players : {};
-    CLOUD.updated = Number(d && d.updated) || 0;
-    CLOUD.state = 'ok';
-    CLOUD.msg = '';
-    SRV.state = 'ok';
-    SRV.msg = '延迟 ' + SRV.latency + 'ms';
-    applyCloudStatus();
-  } catch (e) {
-    CLOUD.state = 'err';
-    CLOUD.msg = (e && e.message) || '服务器连不上';
-    SRV.state = 'err';
-    SRV.msg = CLOUD.msg;
-  }
-  cloudRender();
-  srvRender();
-  if (manual) {
-    showToast(CLOUD.state === 'ok'
-      ? '服务器同步完成 · ' + Object.keys(CLOUD.map).length + ' 条记录 · ' + SRV.latency + 'ms'
-      : '服务器拉取失败：' + CLOUD.msg, 2600);
-  }
-  return CLOUD.state === 'ok';
-}
 
 function applyCloudStatus() {
   const rec = CLOUD.map[myPlayerId()];
@@ -5726,50 +5737,22 @@ async function doCloudSetStatus(pid, status) {
   if (!/^[A-Za-z0-9_-]{3,24}$/.test(id)) { showToast('玩家ID格式不对（形如 p3k9x2）', 1800); return; }
   if (!STATUS_META[status]) return;
 
-  /* 配了真服务器：直接写服务器（立即生效，不用等 Pages 构建） */
-  if (srvOn()) {
-    if (!SRV.key) { showToast('先在「服务器」里填开发者密钥 DEV_KEY', 3000); return; }
-    try {
-      const d = await srvFetch('/admin/status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Dev-Key': SRV.key },
-        body: JSON.stringify({ id, status }),
-      }, 9000);
-      CLOUD.map = (d && d.players && typeof d.players === 'object') ? d.players : CLOUD.map;
-      CLOUD.updated = Number(d && d.updated) || Date.now();
-      CLOUD.state = 'ok';
-      CLOUD.msg = '';
-      SRV.state = 'ok';
-      applyCloudStatus();
-      cloudRender();
-      srvRender();
-      showToast((status === 'normal' ? '已解封 ' : '已设为「' + statusMeta(status).label + '」') + id +
-        ' · 服务器已生效 · ' + SRV.latency + 'ms', 3000);
-    } catch (e) {
-      SRV.state = 'err';
-      SRV.msg = (e && e.message) || '写不进去';
-      srvRender();
-      showToast('写服务器失败：' + SRV.msg, 3600);
-    }
-    return;
-  }
-
-  let got;
-  try { got = await ghGetFile(); }
-  catch (e) { showToast('连不上 GitHub：' + e.message, 2600); return; }
-  const data = got.data || { updated: 0, players: {} };
-  data.players = data.players || {};
-  if (status === 'normal') delete data.players[id];
-  else data.players[id] = { status, t: Date.now() };
-  data.updated = Date.now();
+  /* 走公用服务器频道：整份名单发一条，所有人立刻读到（免密钥） */
+  const next = Object.assign({}, CLOUD.map);
+  if (status === 'normal') delete next[id];
+  else next[id] = { status, t: Date.now() };
   try {
-    await ghPutFile(data);
+    await netPublish(next);
+    applyCloudStatus();
+    cloudRender();
+    netRender();
     showToast((status === 'normal' ? '已解封 ' : '已设为「' + statusMeta(status).label + '」') + id +
-      ' · 约 40 秒后全网生效', 3200);
-    if (id === myPlayerId()) applyCloudStatus();
+      ' · 已发到服务器 · ' + NET.latency + 'ms', 3000);
   } catch (e) {
-    CLOUD.lastDraft = data;
-    showToast('写入失败：' + e.message, 3600);
+    NET.state = 'err';
+    NET.msg = (e && e.message) || '发不出去';
+    netRender();
+    showToast('发到服务器失败：' + NET.msg, 3600);
   }
 }
 
@@ -5829,39 +5812,14 @@ function cloudRender() {
 }
 
 function bindCloudUI() {
-  /* —— 服务器（真后端）—— */
-  const sUrl = $('srvUrl');
-  if (sUrl) {
-    sUrl.value = SRV.url || '';
-    sUrl.addEventListener('keydown', e => e.stopPropagation());
-  }
-  const sKey = $('srvKey');
-  if (sKey) {
-    sKey.value = SRV.key || '';
-    sKey.addEventListener('keydown', e => e.stopPropagation());
-  }
-  const saveSrv = $('btnSrvSave');
-  if (saveSrv) saveSrv.addEventListener('click', async () => {
-    const u = ($('srvUrl') && $('srvUrl').value || '').trim();
-    if (!/^https?:\/\/[^\s]+$/i.test(u)) { showToast('地址要写成 https://… 的形式', 2400); return; }
-    srvSave(u, ($('srvKey') && $('srvKey').value) || '');
-    showToast('服务器已保存 · 正在测试…', 1800);
-    const ok = await srvHealth(true);
-    if (ok) { showToast('服务器在线 · ' + SRV.latency + 'ms · 开始同步名单', 2200); cloudPull(true); }
-    else showToast('地址存下了，但连不上：' + SRV.msg, 3200);
+  /* —— 公用服务器频道 —— */
+  const netT = $('btnNetTest');
+  if (netT) netT.addEventListener('click', async () => {
+    showToast('正在连频道…', 1400);
+    await cloudPull(true);
   });
-  const testSrv = $('btnSrvTest');
-  if (testSrv) testSrv.addEventListener('click', () => srvHealth(false));
-  const clearSrv = $('btnSrvClear');
-  if (clearSrv) clearSrv.addEventListener('click', () => {
-    srvSave('', '');
-    if ($('srvUrl')) $('srvUrl').value = '';
-    if ($('srvKey')) $('srvKey').value = '';
-    SRV.state = 'off'; SRV.msg = ''; SRV.latency = 0;
-    srvRender();
-    cloudPull(true);
-    showToast('已改回仓库文件通道', 2000);
-  });
+  const netR = $('btnNetPull');
+  if (netR) netR.addEventListener('click', () => cloudPull(true));
 
   const tokIn = $('cloudToken');
   if (tokIn) {
@@ -6426,19 +6384,17 @@ function boot() {
       redeemCode, findRedeemCode, REDEEM_CODES, openRedeem, closeRedeem, submitRedeem, HIDDEN_CODE_SIG,
       openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry,
       CLOUD, cloudPull, cloudSetStatus, cloudRender, cloudCopyJson, myPlayerId, applyCloudStatus, ghGetFile, ghPutFile, cloudSetToken,
-      SRV, srvLoad, srvSave, srvOn, srvHealth, srvPull, srvRender, srvFetch };
+      NET, netPull, netPublish, netRender, netFetch, netKeepAlive };
 
     loadProfile();
-    srvLoad();
     updateGoldUI();
     refreshShopUI();
     syncDevEntry();
     devRender();
     syncPidLine();
-    srvRender();
+    netRender();
     cloudRender();
-    if (srvOn()) srvHealth(true);
-    cloudPull(false);
+    cloudPull(false).then(() => netKeepAlive());
     // 菜单/后台里每分钟刷一次云端状态
     setInterval(() => {
       if (G.state === 'menu' || G.state === 'dev') cloudPull(false);
