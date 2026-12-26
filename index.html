@@ -462,7 +462,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.12</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.13</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -5366,6 +5366,7 @@ function devRender() {
   }
 }
 
+let devPullTimer = null;
 function openDev() {
   if (!profile.dev) { showToast('还没有开发者权限', 1600); return; }
   const sc = $('devScreen');
@@ -5377,9 +5378,13 @@ function openDev() {
   netRender();
   cloudRender();
   cloudPull(false);
+  if (!devPullTimer) {
+    devPullTimer = setInterval(() => { if (G.state === 'dev') netPull(false); }, 8000);
+  }
 }
 
 function closeDev() {
+  if (devPullTimer) { clearInterval(devPullTimer); devPullTimer = null; }
   const sc = $('devScreen');
   if (sc) sc.classList.add('hide');
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -5479,6 +5484,7 @@ const NET = {
   msg: '',
   waiter: null,
   gotOnce: false,
+  lastPull: 0,
 };
 
 function mqClientId() { return 'bw_' + Math.random().toString(36).slice(2, 10); }
@@ -5585,9 +5591,14 @@ async function netPullNow(manual) {
   try {
     const c = netBoot();
     if (!c) throw new Error('MQTT 库没加载');
-    const conn = await netWaitConnect(9000);
+    let conn = await netWaitConnect(6000);
+    if (!conn && c && c.reconnect) {                       // 断了就重连一次，别一直挂着旧连接
+      try { c.reconnect(); } catch (e) {}
+      conn = await netWaitConnect(7000);
+    }
     if (!conn) throw new Error('连不上 ' + NET.url);
     const got = await netReadRetained(2800);
+    NET.lastPull = Date.now();
     if (!got && !Object.keys(CLOUD.map).length) { CLOUD.updated = 0; NET.lastAt = 0; }
     CLOUD.state = 'ok';
     CLOUD.msg = '';
@@ -5625,12 +5636,7 @@ async function netPublishNow(players) {
     c.publish(NET.topic, body, { qos: 0, retain: true }, err => err ? reject(err) : resolve());
   });
 
-  /* 发完重新订阅一次，把服务器上那份读回来核对（公共 broker 不一定把消息回推给发布者） */
-  let got = await netReadRetained(3200);
-  if (!got || CLOUD.updated !== data.updated) got = await netReadRetained(2600);
-  if (!got) throw new Error('发出去了但读不回来，稍后重试');
-  if (CLOUD.updated !== data.updated) throw new Error('服务器上的名单没更新成功，重试一下');
-
+  /* 先立刻把本地名单刷成刚写的内容：页面马上就变，不用等回读（之前回读一超时就整块不刷新，就是你说的问题） */
   CLOUD.map = data.players;
   CLOUD.updated = data.updated;
   CLOUD.state = 'ok';
@@ -5638,6 +5644,17 @@ async function netPublishNow(players) {
   NET.state = 'ok';
   NET.msg = '';
   NET.lastAt = data.updated;
+  NET.lastPull = Date.now();
+  applyCloudStatus();
+  cloudRender();
+  netRender();
+
+  /* 再回读核对一次；核对失败只提示，不回滚、不影响名单 */
+  let got = await netReadRetained(3000);
+  if (!got || CLOUD.updated !== data.updated) got = await netReadRetained(2600);
+  if (got && CLOUD.updated !== data.updated) {
+    NET.msg = '服务器上可能还是旧名单，稍后会自动再拉一次';
+  }
   return data;
 }
 
@@ -5659,10 +5676,11 @@ function netRender() {
   if (hint) {
     const n = Object.keys(CLOUD.map).length;
     const when = NET.lastAt ? new Date(NET.lastAt).toLocaleString('zh-CN', { hour12: false }) : '—';
+    const pulled = NET.lastPull ? new Date(NET.lastPull).toLocaleTimeString('zh-CN', { hour12: false }) : '—';
     hint.innerHTML = NET.state === 'err'
-      ? ('⚠ 服务器暂时连不上（' + NET.msg + '），已退回仓库文件通道，照常能玩')
-      : ('服务器：<b>broker.emqx.io</b>（公共 MQTT · 免注册 · 免密钥 · 留存消息）<br>名单 <b>' + n +
-         '</b> 条 · 最后更新 <b>' + when + '</b> · 封号/解封 <b>秒生效</b>');
+      ? ('⚠ 服务器暂时连不上（' + NET.msg + '），每 8 秒会自动重试，也会退回仓库文件兜底')
+      : ('服务器：<b>broker.emqx.io</b>（公共 MQTT · 免注册 · 免密钥）<br>名单 <b>' + n +
+         '</b> 条 · 名单时间 <b>' + when + '</b> · 最后一次刷新 <b>' + pulled + '</b> · 后台每 8 秒自动刷新');
   }
   const head = $('cloudHeadTxt');
   if (head) head.textContent = '☁ 云端封禁 · 服务器名单';
