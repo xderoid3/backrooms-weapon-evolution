@@ -229,7 +229,7 @@
     border:1px solid rgba(150,170,180,.35);color:#9fb0bd}
   .shopRow .buy.min:disabled{opacity:.4;cursor:not-allowed}
   .shopRow .buy.on{background:rgba(84,230,214,.10);border:1px solid rgba(120,230,214,.55);color:#8ff0e2}
-  .shopRow .qty{font-style:normal;font-size:10px;color:#6f8f9a;margin-left:6px;letter-spacing:.04em}
+  .shopRow .qty{display:block;font-style:normal;font-size:10px;color:#6f8f9a;margin-top:3px;letter-spacing:.04em}
   .shopRow .qty b{color:#a8e8dc}
   .shopRow.blue{border-color:rgba(120,170,230,.22);background:rgba(10,18,30,.5)}
   .shopRow.blue .ico{background:radial-gradient(circle at 35% 30%,#b8ddff,#1b3a55 72%);
@@ -366,7 +366,7 @@
         <div class="slotTxt">装备位 <b id="slotInfo">0 / 1</b> · 每次扩容 +1 个位置<br>第一次 <b>5 钻石</b>，之后每次 +50 钻石</div>
         <button class="buy" id="buySlot">5 钻石</button>
       </div>
-      <div class="shopNote">击杀任意实体 +1 金币，每 5 只额外 +1 钻石 · 金币买队友，钻石买装备位<br>已买的队友可随时「下阵」腾出装备位，再「上阵」换回来 · 同类机器人不能重复购买 · 全部存本地存档</div>
+      <div class="shopNote">击杀任意实体 +1 金币，每 5 只额外 +1 钻石 · 金币买队友，钻石买装备位<br>同类队友可以重复买、数量叠加，每台占 1 个装备位 ·「撤 1」腾位不退款，有空位可免费「上阵 +1」· 全部存本地存档</div>
     </div>
     <button class="bigBtn" id="btnStart">进 入 后 室</button>
     <div class="tip" id="startTip">WASD 移动 · 鼠标瞄准 · 左键射击 · R 换弹 · Shift 冲刺 · 右键/开镜瞄准 · Q 进化</div>
