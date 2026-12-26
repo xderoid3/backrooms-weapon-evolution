@@ -169,7 +169,7 @@
   /* 结算 */
   #gameOver{z-index:28}
   #gameOver h1{color:#ff8a6a;text-shadow:0 0 30px rgba(255,70,30,.3)}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 6px;width:min(100%,430px)}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0 6px;width:min(100%,520px)}
   .stat{padding:14px 6px;border:1px solid rgba(220,180,110,.2);background:rgba(20,14,6,.5);border-radius:2px}
   .stat .v{font-size:24px;color:#ffe6a8;font-weight:700;line-height:1}
   .stat .k{font-size:9px;letter-spacing:.2em;color:#8b7b4a;margin-top:7px}
@@ -181,6 +181,9 @@
   body.touch #ammo{font-size:24px}
   @media (max-width:540px){
     .ruleGrid{grid-template-columns:1fr;gap:6px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,320px)}
+    .stat{padding:10px 4px}
+    .stat .v{font-size:20px}
     .ruleGrid div{font-size:10px}
     .hudTop .chip{font-size:10px;padding:4px 9px}
     #bLeft{width:min(46vw,180px)}
@@ -193,6 +196,29 @@
     .ruleGrid{margin:8px 0 0}
     .bigBtn{margin-top:14px;padding:11px 34px}
   }
+
+  /* ===== 队友商店 ===== */
+  .chip.gold b{color:#ffd875}
+  .chip.ally b{color:#8ff0e2}
+  .chip.ally.dead b{color:#c1765d}
+  .shopWrap{width:100%;max-width:520px;margin-top:14px;border:1px solid rgba(230,200,120,.2);
+    background:linear-gradient(180deg,rgba(18,15,7,.72),rgba(8,7,3,.7));border-radius:3px;padding:12px 14px}
+  .shopHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+  .shopHead .t{font-size:10px;letter-spacing:.28em;color:#c9b478}
+  .shopGold{font-size:10.5px;color:#e6cf8e;letter-spacing:.1em}
+  .shopGold b{color:#ffe9a8;font-size:15px;margin-left:4px}
+  .shopRow{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid rgba(120,200,190,.18);
+    background:rgba(10,26,26,.5);border-radius:3px}
+  .shopRow .ico{width:32px;height:32px;flex:0 0 32px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#9fe8df,#1c4a48 72%);box-shadow:0 0 12px rgba(90,220,205,.35)}
+  .shopRow .info{flex:1;text-align:left;min-width:0}
+  .shopRow .nm{font-size:12px;color:#dff5f1;letter-spacing:.06em}
+  .shopRow .ds{font-size:10px;color:#6f9a95;line-height:1.6;margin-top:3px}
+  .shopRow .buy{flex:0 0 auto;padding:8px 13px;font-size:11px;letter-spacing:.1em;color:#08110f;font-weight:700;
+    background:linear-gradient(180deg,#8ff0e2,#3fb3a6);border:none;border-radius:2px;cursor:pointer;font-family:inherit}
+  .shopRow .buy:disabled{background:rgba(90,110,110,.26);color:#7d8f8d;cursor:not-allowed}
+  .shopNote{font-size:9.5px;color:#6d6142;margin-top:8px;text-align:left;letter-spacing:.04em;line-height:1.6}
+  .stat.gold .v{color:#ffd875}
 
   #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,0);padding:10px 22px;
     font-size:12px;letter-spacing:.16em;color:#ffe9b4;background:rgba(10,8,3,.82);
@@ -237,6 +263,8 @@
       <div class="chip">波次 <b id="chipWave">1</b></div>
       <div class="chip">剩余 <b id="chipLeft">0</b></div>
       <div class="chip">击杀 <b id="chipKill">0</b></div>
+      <div class="chip gold">金币 <b id="chipGold">0</b></div>
+      <div class="chip ally" id="allyChip" style="display:none">机器人 <b id="chipAlly">75</b></div>
     </div>
     <div id="bLeft">
       <div class="barWrap">
@@ -282,6 +310,21 @@
       <div>边跑边打，别站在原地对枪</div>
       <div>地上偶尔会刷 <b>杏仁水</b>，能回血</div>
     </div>
+    <div class="shopWrap">
+      <div class="shopHead">
+        <div class="t">队友商店 · ALLY SHOP</div>
+        <div class="shopGold">金币<b id="shopGold">0</b></div>
+      </div>
+      <div class="shopRow">
+        <div class="ico"></div>
+        <div class="info">
+          <div class="nm">低级机器人</div>
+          <div class="ds">血量 <b style="color:#8ff0e2">75</b> · 3 级自动手枪 1.5 发 / 0.5 秒 · 每发 20 伤害<br>换弹 0.75 秒 · 阵亡后 <b style="color:#8ff0e2">60 秒</b>复活 · 跟着你打怪</div>
+        </div>
+        <button class="buy" id="btnBuyAlly">10 金币</button>
+      </div>
+      <div class="shopNote">击杀任意实体 +1 金币，金币只能用来买队友 · 金币与已购队友会自动存进本地存档</div>
+    </div>
     <button class="bigBtn" id="btnStart">进 入 后 室</button>
     <div class="tip" id="startTip">WASD 移动 · 鼠标瞄准 · 左键射击 · R 换弹 · Shift 冲刺 · 右键/开镜瞄准 · Q 进化</div>
   </div>
@@ -323,9 +366,11 @@
       <div class="stat"><div class="v" id="stKill">0</div><div class="k">击杀实体</div></div>
       <div class="stat"><div class="v" id="stWave">1</div><div class="k">抵达波次</div></div>
       <div class="stat"><div class="v" id="stTime">0:00</div><div class="k">存活时长</div></div>
+      <div class="stat gold"><div class="v" id="stGold">0</div><div class="k">本局金币</div></div>
     </div>
     <p class="sub" id="goTip" style="margin-top:18px">这里的走廊没有尽头。</p>
     <button class="bigBtn" id="btnRestart">再 来 一 次</button>
+    <button class="ghostBtn" id="btnLobby">回 大 厅 · 队 友 商 店</button>
   </div>
 
   <div id="loading">正在搭建后室……</div>
@@ -2816,13 +2861,15 @@ function spawnMonster(typeKey, pos) {
   return m;
 }
 
-function damageMonster(m, dmg, point, isHead) {
+function damageMonster(m, dmg, point, isHead, byAlly) {
   if (m.dead) return;
   m.hp -= dmg;
   m.hitFlash = 0.09;
-  popDamage(point, dmg);
-  SFX.hit();
-  showHitmark();
+  if (!byAlly) {
+    popDamage(point, dmg);
+    SFX.hit();
+    showHitmark();
+  }
 
   // 击退
   if (point) {
@@ -2843,6 +2890,8 @@ function killMonster(m) {
   G.kills++;
   G.waveKilled++;
   player.energy += CFG.ENERGY_KILL;
+  addGold(1);
+  G.goldRun++;
   SFX.kill();
   updateEnergyUI();
   spawnBlood(m.pos.clone().setY(m.cfg.height * 0.5), new THREE.Vector3(0, 0.3, 0), m.typeKey);
@@ -3027,10 +3076,19 @@ function updateMonsters(dt) {
       m.group.scale.setScalar(1);
     }
 
+    // 目标选择：队友离得更近时优先扑队友
+    let tgx = px, tgz = pz, tgtAlly = false;
+    if (ally.owned && ally.alive) {
+      const adx = ally.pos.x - m.pos.x, adz = ally.pos.z - m.pos.z;
+      const ad = Math.hypot(adx, adz);
+      const pd = Math.hypot(px - m.pos.x, pz - m.pos.z);
+      if (ad < pd * 0.85 && ad < 10) { tgx = ally.pos.x; tgz = ally.pos.z; tgtAlly = true; }
+    }
+
     // 距离 & 视线
-    const dx = px - m.pos.x, dz = pz - m.pos.z;
+    const dx = tgx - m.pos.x, dz = tgz - m.pos.z;
     const dist = Math.hypot(dx, dz);
-    const los = dist < 26 && hasLineOfSight(m.pos.x, m.pos.z, px, pz);
+    const los = dist < 26 && hasLineOfSight(m.pos.x, m.pos.z, tgx, tgz);
 
     // 朝向
     if (dist > 0.01) {
@@ -3050,7 +3108,8 @@ function updateMonsters(dt) {
       if (m.windupT <= 0) {
         // 判定命中
         if (dist < m.cfg.atkRange + 0.55) {
-          damagePlayer(m.cfg.dmg, m.pos);
+          if (tgtAlly) damageAlly(m.cfg.dmg, m.pos);
+          else damagePlayer(m.cfg.dmg, m.pos);
           m.attackAnim = 0.35;
         }
         m.attackT = m.cfg.atkCd;
@@ -3066,7 +3125,7 @@ function updateMonsters(dt) {
     let moveSpeed = m.cfg.speed;
     if (m.windupT > 0) moveSpeed *= 0.18;
 
-    let targetX = px, targetZ = pz;
+    let targetX = tgx, targetZ = tgz;
     let direct = los && dist < 18;
 
     if (!direct) {
@@ -3076,8 +3135,8 @@ function updateMonsters(dt) {
         m.pathT = rand(0.45, 0.85);
         pathBudget--;
         const sx = Math.floor(m.pos.x / CELL), sz = Math.floor(m.pos.z / CELL);
-        const tx = Math.floor(px / CELL), tz = Math.floor(pz / CELL);
-        m.path = findPath(sx, sz, tx, tz);
+        const tcx = Math.floor(tgx / CELL), tcz = Math.floor(tgz / CELL);
+        m.path = findPath(sx, sz, tcx, tcz);
         m.pathIdx = 1;
       }
       if (m.path && m.path.length > 1) {
@@ -3088,8 +3147,8 @@ function updateMonsters(dt) {
           m.pathIdx = Math.min(m.pathIdx + 1, m.path.length - 1);
         }
       } else {
-        // 无路径：朝玩家方向挪
-        targetX = px; targetZ = pz;
+        // 无路径：朝目标方向挪
+        targetX = tgx; targetZ = tgz;
       }
     }
 
@@ -3187,6 +3246,453 @@ function damagePlayer(amount, fromPos) {
 }
 
 /* ============================================================
+   13.6 队友系统：金币 / 商店 / 低级机器人
+   ============================================================ */
+const SAVE_KEY = 'backrooms_weapon_evolution_save_v1';
+
+const ALLY_DEFS = {
+  robot: {
+    key: 'robot', name: '低级机器人', cost: 10,
+    hp: 75,
+    weapon: { name: '3级自动手枪', dmg: 20, rate: 1.5, window: 0.5, mag: 12, reload: 0.75, range: 18 },
+    respawn: 60, speed: 3.35, radius: 0.34, height: 1.55, keep: 6.2,
+  },
+};
+
+const profile = { gold: 0, totalGold: 0, allies: { robot: false } };
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw) || {};
+    profile.gold = Math.max(0, Math.floor(d.gold || 0));
+    profile.totalGold = Math.max(0, Math.floor(d.totalGold || 0));
+    if (d.allies && typeof d.allies === 'object') {
+      for (const k in profile.allies) profile.allies[k] = !!d.allies[k];
+    }
+  } catch (e) { /* 存档坏了就当新号 */ }
+}
+
+function saveProfile() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      gold: profile.gold, totalGold: profile.totalGold, allies: profile.allies, t: Date.now(),
+    }));
+  } catch (e) { /* 隐私模式等写不进去就算了 */ }
+}
+
+function addGold(n) {
+  profile.gold += n;
+  profile.totalGold += n;
+  saveProfile();
+  updateGoldUI();
+}
+
+function updateGoldUI() {
+  const c = $('chipGold'); if (c) c.textContent = String(profile.gold);
+  const sh = $('shopGold'); if (sh) sh.textContent = String(profile.gold);
+  refreshShopUI();
+}
+
+function refreshShopUI() {
+  const btn = $('btnBuyAlly');
+  if (!btn) return;
+  const def = ALLY_DEFS.robot;
+  if (profile.allies.robot) {
+    btn.disabled = true;
+    btn.textContent = '已拥有';
+  } else {
+    btn.disabled = profile.gold < def.cost;
+    btn.textContent = def.cost + ' 金币';
+  }
+  const c = $('chipGold'); if (c) c.textContent = String(profile.gold);
+  const sh = $('shopGold'); if (sh) sh.textContent = String(profile.gold);
+}
+
+function buyAlly(key) {
+  const def = ALLY_DEFS[key];
+  if (!def || profile.allies[key]) return false;
+  if (profile.gold < def.cost) return false;
+  profile.gold -= def.cost;
+  profile.allies[key] = true;
+  saveProfile();
+  refreshShopUI();
+  return true;
+}
+
+/* —— 队友实例 —— */
+const ally = {
+  owned: false, key: 'robot', group: null,
+  pos: new THREE.Vector3(), yaw: 0,
+  hp: 0, maxHp: 0, alive: false, respawnT: 0,
+  fireCd: 0, ammo: 0, reloadT: 0,
+  animT: 0, walkT: 0, hurtT: 0, recoilT: 0, invulnT: 0,
+  hudKey: '',
+};
+
+const tracerPool = [];
+function spawnTracer(from, to) {
+  const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+  const mat = new THREE.LineBasicMaterial({
+    color: 0x9ffff0, transparent: true, opacity: 0.85, depthWrite: false,
+  });
+  const line = new THREE.Line(geo, mat);
+  line.frustumCulled = false;
+  scene.add(line);
+  tracerPool.push({ line, t: 0.07 });
+}
+
+function updateTracers(dt) {
+  for (let i = tracerPool.length - 1; i >= 0; i--) {
+    const tr = tracerPool[i];
+    tr.t -= dt;
+    tr.line.material.opacity = Math.max(0, tr.t / 0.07) * 0.85;
+    if (tr.t <= 0 || tracerPool.length > 48) {
+      scene.remove(tr.line);
+      tr.line.geometry.dispose();
+      tr.line.material.dispose();
+      tracerPool.splice(i, 1);
+    }
+  }
+}
+
+function buildAllyRobot() {
+  const grp = new THREE.Group();
+  const matShell = mkMat({ map: TEX.metal, color: 0xb6c0ca, metalness: 0.68, roughness: 0.34 });
+  const matDark = mkMat({ color: 0x3b434e, metalness: 0.55, roughness: 0.5 });
+  const matGlow = mkMat({ color: 0x0e3a38, metalness: 0.3, roughness: 0.25, emissive: 0x54e6d6, emissiveIntensity: 1.1 });
+  const matGun = mkMat({ color: 0x23262b, metalness: 0.82, roughness: 0.4 });
+  const refs = { legs: [], arms: [], head: null, visor: null, core: null, muzzle: null, gun: null };
+
+  const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.09, 4, 12), matDark);
+  pelvis.position.y = 0.86;
+  pelvis.scale.set(1.06, 1, 0.86);
+  grp.add(pelvis);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.32, 5, 14), matShell);
+  torso.position.y = 1.14;
+  torso.scale.set(1, 1, 0.78);
+  grp.add(torso);
+
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.24, 0.08), matShell);
+  chest.position.set(0, 1.19, -0.115);
+  grp.add(chest);
+
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), matGlow);
+  core.position.set(0, 1.19, -0.168);
+  grp.add(core);
+  refs.core = core;
+  const coreHalo = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0x66f0e0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  coreHalo.position.copy(core.position);
+  grp.add(coreHalo);
+
+  for (const s of [-1, 1]) {
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), matShell);
+    pad.position.set(s * 0.195, 1.29, 0);
+    pad.scale.set(1, 0.9, 0.9);
+    grp.add(pad);
+  }
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.062, 0.07, 10), matDark);
+  neck.position.y = 1.375;
+  grp.add(neck);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.195, 0.16, 0.175), matDark);
+  head.position.y = 1.48;
+  grp.add(head);
+  refs.head = head;
+
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.045, 0.022), matGlow);
+  visor.position.set(0, 1.487, -0.093);
+  grp.add(visor);
+  refs.visor = visor;
+
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.11, 6), matDark);
+  ant.position.set(0.07, 1.575, 0.02);
+  grp.add(ant);
+  const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), matGlow);
+  antTip.position.set(0.07, 1.632, 0.02);
+  grp.add(antTip);
+
+  for (const s of [-1, 1]) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(s * 0.195, 1.275, 0);
+    shoulder.rotation.x = 1.22;
+    shoulder.rotation.z = s * 0.16;
+    const upper = mkLimb(0.235, 0.048, 0.042, matDark);
+    shoulder.add(upper);
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.235;
+    upper.add(elbow);
+    const fore = mkLimb(0.225, 0.042, 0.036, matShell);
+    fore.rotation.x = -0.12;
+    elbow.add(fore);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), matDark);
+    hand.position.y = -0.225;
+    fore.add(hand);
+    grp.add(shoulder);
+    refs.arms.push({ shoulder, upper, fore, side: s, phase: s > 0 ? 0 : Math.PI });
+  }
+
+  const gun = new THREE.Group();
+  gun.position.set(0.10, 1.13, -0.34);
+  gun.rotation.x = -0.05;
+  const gBody = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.20), matGun);
+  gun.add(gBody);
+  const gGrip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.11, 0.055), matGun);
+  gGrip.position.set(0, -0.075, 0.062);
+  gGrip.rotation.x = 0.22;
+  gun.add(gGrip);
+  const gBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.09, 10), matGun);
+  gBarrel.rotation.x = Math.PI / 2;
+  gBarrel.position.set(0, 0.012, -0.13);
+  gun.add(gBarrel);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.012, -0.19);
+  gun.add(muzzle);
+  refs.muzzle = muzzle;
+  grp.add(gun);
+  refs.gun = gun;
+
+  for (const s of [-1, 1]) {
+    const hip = new THREE.Group();
+    hip.position.set(s * 0.088, 0.84, 0);
+    const upper = mkLimb(0.40, 0.062, 0.052, matDark);
+    hip.add(upper);
+    const knee = new THREE.Group();
+    knee.position.y = -0.40;
+    upper.add(knee);
+    const lower = mkLimb(0.38, 0.052, 0.042, matShell);
+    knee.add(lower);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.055, 0.19), matDark);
+    foot.position.set(0, -0.4125, -0.035);
+    lower.add(foot);
+    grp.add(hip);
+    refs.legs.push({ hip, upper, lower, side: s, phase: s > 0 ? Math.PI : 0 });
+  }
+
+  grp.add(makeBlobShadow(1.15));
+  grp.userData.refs = refs;
+  return grp;
+}
+
+function ensureAllyModel() {
+  if (ally.group) return ally.group;
+  ally.group = buildAllyRobot();
+  ally.group.visible = false;
+  scene.add(ally.group);
+  return ally.group;
+}
+
+function spawnAllyNear() {
+  const def = ALLY_DEFS[ally.key];
+  ensureAllyModel();
+  // 出生在玩家右前方，一抬头就能看见自己的队友
+  const bx = player.pos.x - Math.sin(player.yaw) * 1.15 + Math.cos(player.yaw) * 1.15;
+  const bz = player.pos.z - Math.cos(player.yaw) * 1.15 - Math.sin(player.yaw) * 1.15;
+  const solved = collideCircle(bx, bz, def.radius);
+  ally.pos.set(solved[0], 0, solved[1]);
+  ally.yaw = player.yaw;
+  ally.maxHp = def.hp;
+  ally.hp = def.hp;
+  ally.alive = true;
+  ally.respawnT = 0;
+  ally.fireCd = 0;
+  ally.reloadT = 0;
+  ally.ammo = def.weapon.mag;
+  ally.walkT = 0;
+  ally.invulnT = 1.6;
+  ally.group.visible = true;
+  ally.group.position.set(ally.pos.x, 0, ally.pos.z);
+  ally.group.rotation.set(0, ally.yaw, 0);
+  ally.hudKey = '';
+  updateAllyHUD();
+}
+
+function resetAllyForRun() {
+  if (profile.allies.robot) {
+    ally.owned = true;
+    spawnAllyNear();
+  } else {
+    ally.owned = false;
+    ally.alive = false;
+    if (ally.group) ally.group.visible = false;
+  }
+  updateAllyHUD();
+}
+
+function hideAllyModel() {
+  if (ally.group) ally.group.visible = false;
+}
+
+function damageAlly(amount, fromPos) {
+  if (!ally.owned || !ally.alive) return;
+  if (ally.invulnT > 0) return;   // 刚复活的无敌帧，避免落地又被秒
+  ally.hp -= amount;
+  ally.hurtT = 0.3;
+  if (ally.hp <= 0) {
+    ally.hp = 0;
+    ally.alive = false;
+    ally.respawnT = ALLY_DEFS[ally.key].respawn;
+    if (ally.group) ally.group.visible = false;
+    spawnBlood(new THREE.Vector3(ally.pos.x, 0.9, ally.pos.z), new THREE.Vector3(0, 0.4, 0), 'stealer');
+    showToast('机器人被打爆了 · ' + ALLY_DEFS[ally.key].respawn + ' 秒后复活', 2000);
+  }
+  updateAllyHUD();
+}
+
+function updateAllyHUD() {
+  const chip = $('allyChip'), val = $('chipAlly');
+  if (!chip || !val) return;
+  if (!ally.owned) { chip.style.display = 'none'; return; }
+  chip.style.display = '';
+  const key = ally.alive
+    ? 'hp' + Math.ceil(ally.hp)
+    : 'dead' + Math.ceil(Math.max(0, ally.respawnT));
+  if (key === ally.hudKey) return;
+  ally.hudKey = key;
+  if (ally.alive) {
+    chip.classList.remove('dead');
+    val.textContent = Math.ceil(ally.hp) + '/' + ally.maxHp;
+  } else {
+    chip.classList.add('dead');
+    val.textContent = '复活 ' + Math.ceil(Math.max(0, ally.respawnT)) + 's';
+  }
+}
+
+function allyShootAt(m, W) {
+  const refs = ally.group.userData.refs;
+  const from = new THREE.Vector3();
+  refs.muzzle.getWorldPosition(from);
+  const to = new THREE.Vector3(m.pos.x, Math.min(1.35, m.cfg.height * 0.58), m.pos.z);
+  if (Math.random() < 0.12) {
+    to.x += rand(-0.65, 0.65);
+    to.z += rand(-0.65, 0.65);
+    spawnSpark(to, new THREE.Vector3(0, 1, 0));
+  } else {
+    damageMonster(m, W.dmg, to, false, true);
+    spawnBlood(to, new THREE.Vector3(0, 0.3, 0), m.typeKey);
+  }
+  spawnTracer(from, to);
+  if (SFX.ctx) {
+    SFX.noise(0.055, 'highpass', 1100, 0.8, 0.05, 420);
+    SFX.tone(260, 0.045, 'square', 0.02, 130);
+  }
+  ally.recoilT = 0.09;
+}
+
+function updateAlly(dt) {
+  if (!ally.owned) return;
+  const def = ALLY_DEFS[ally.key];
+
+  if (!ally.alive) {
+    ally.respawnT -= dt;
+    updateAllyHUD();
+    if (ally.respawnT <= 0) {
+      spawnAllyNear();
+      showToast('机器人已复活', 1400);
+    }
+    return;
+  }
+  if (!ally.group) return;
+
+  const W = def.weapon;
+  ally.animT += dt;
+  if (ally.hurtT > 0) ally.hurtT -= dt;
+  if (ally.invulnT > 0) ally.invulnT -= dt;
+  if (ally.recoilT > 0) ally.recoilT -= dt;
+
+  // 选目标：最近的、有视线的实体
+  let best = null, bestD = 1e9;
+  for (const m of monsters) {
+    if (m.dead) continue;
+    const d = Math.hypot(m.pos.x - ally.pos.x, m.pos.z - ally.pos.z);
+    if (d > W.range || d >= bestD) continue;
+    if (!hasLineOfSight(ally.pos.x, ally.pos.z, m.pos.x, m.pos.z)) continue;
+    best = m; bestD = d;
+  }
+
+  let wantX = null, wantZ = null, faceYaw = ally.yaw, moving = false;
+  if (best) {
+    faceYaw = Math.atan2(-(best.pos.x - ally.pos.x), -(best.pos.z - ally.pos.z));
+    if (bestD > def.keep + 1.8) { wantX = best.pos.x; wantZ = best.pos.z; }
+    else if (bestD < def.keep - 2.0) {
+      wantX = ally.pos.x - (best.pos.x - ally.pos.x) * 2;
+      wantZ = ally.pos.z - (best.pos.z - ally.pos.z) * 2;
+    }
+  } else {
+    const dp = Math.hypot(player.pos.x - ally.pos.x, player.pos.z - ally.pos.z);
+    if (dp > 3.6) { wantX = player.pos.x; wantZ = player.pos.z; }
+  }
+
+  if (wantX !== null) {
+    const ax = wantX - ally.pos.x, az = wantZ - ally.pos.z;
+    const ad = Math.hypot(ax, az);
+    if (ad > 0.18) {
+      const nx = ally.pos.x + (ax / ad) * def.speed * dt;
+      const nz = ally.pos.z + (az / ad) * def.speed * dt;
+      const solved = collideCircle(nx, nz, def.radius);
+      ally.pos.x = solved[0];
+      ally.pos.z = solved[1];
+      moving = true;
+      if (!best) faceYaw = Math.atan2(-ax, -az);
+    }
+  }
+
+  let diff = faceYaw - ally.yaw;
+  while (diff > Math.PI) diff -= TAU;
+  while (diff < -Math.PI) diff += TAU;
+  ally.yaw += diff * Math.min(1, dt * 8);
+
+  // 开火：0.5 秒 1.5 发 → 单发间隔 0.333 秒
+  ally.fireCd = Math.max(0, ally.fireCd - dt);
+  if (ally.reloadT > 0) {
+    ally.reloadT -= dt;
+    if (ally.reloadT <= 0) ally.ammo = W.mag;
+  } else if (best && ally.fireCd <= 0) {
+    if (ally.ammo <= 0) {
+      ally.reloadT = W.reload;
+    } else {
+      ally.ammo--;
+      ally.fireCd = W.window / W.rate;
+      ally.recoilT = 0.09;
+      allyShootAt(best, W);
+    }
+  }
+
+  // 模型姿态
+  ally.group.position.set(ally.pos.x, 0, ally.pos.z);
+  ally.group.rotation.y = ally.yaw;
+  ally.group.updateMatrixWorld(true);
+
+  const refs = ally.group.userData.refs;
+  ally.walkT += dt * (moving ? 8.6 : 0);
+  const ph = ally.walkT;
+  const mv = moving ? 1 : 0;
+  refs.legs.forEach(L => {
+    L.hip.rotation.x = Math.sin(ph + L.phase) * 0.55 * mv;
+    L.lower.rotation.x = Math.max(0, Math.sin(ph + L.phase + 1.0)) * 0.55 * mv;
+  });
+  refs.arms.forEach(A => {
+    A.shoulder.rotation.x = 1.22 + (ally.recoilT > 0 ? 0.1 : 0);
+  });
+  if (refs.head) refs.head.rotation.y = Math.sin(ally.animT * 0.9) * 0.08;
+  if (refs.core) {
+    refs.core.material.emissiveIntensity = 0.95 + Math.sin(ally.animT * 4.2) * 0.25;
+  }
+  if (refs.visor) {
+    refs.visor.material.emissiveIntensity = 1.0 + Math.sin(ally.animT * 3.1) * 0.18;
+  }
+  ally.group.position.y = moving
+    ? Math.abs(Math.sin(ph)) * 0.035
+    : Math.sin(ally.animT * 1.7) * 0.012;
+
+  updateAllyHUD();
+}
+
+/* ============================================================
    14. 拾取物（杏仁水）
    ============================================================ */
 const pickups = [];
@@ -3271,6 +3777,7 @@ const G = {
   betweenT: 0,
   inBetween: false,
   kills: 0,
+  goldRun: 0,
   time: 0,
   firing: false,
 };
@@ -3532,6 +4039,7 @@ function resetGame() {
   player.bobAmp = 0;
   setWeaponModel('pistol');
   $('wname').textContent = WEAPONS.pistol.name;
+  hideAllyModel();
   updateAmmoUI();
   updateHpUI();
   updateEnergyUI();
@@ -3569,8 +4077,24 @@ function startGame() {
   $('btnAds').classList.toggle('show', false);
   G.state = 'playing';
   lastT = performance.now();
+  G.goldRun = 0;
+  resetAllyForRun();
   startWave();
   relock();
+}
+
+function backToLobby() {
+  G.state = 'menu';
+  if (document.pointerLockElement) document.exitPointerLock();
+  gameOverEl.classList.add('hide');
+  hudEl.classList.remove('on');
+  touchUIEl.classList.remove('on');
+  scopeEl.classList.remove('on');
+  evolveHintEl.classList.remove('on');
+  hideAllyModel();
+  startScreenEl.classList.remove('hide');
+  refreshShopUI();
+  updateGoldUI();
 }
 
 function gameOver() {
@@ -3581,6 +4105,7 @@ function gameOver() {
   $('stWave').textContent = String(G.wave);
   const mm = Math.floor(G.time / 60), ss = Math.floor(G.time % 60);
   $('stTime').textContent = `${mm}:${String(ss).padStart(2, '0')}`;
+  const sg = $('stGold'); if (sg) sg.textContent = String(G.goldRun);
   const tips = [
     '细菌的抬手有 0.42 秒前摇，看到它顿住就往侧后方跑。',
     '手枪 4 枪才能放倒一只细菌，边退边打更稳。',
@@ -3814,6 +4339,8 @@ function setupTouchControls() {
 /* —— 界面按钮 —— */
 $('btnStart').addEventListener('click', startGame);
 $('btnRestart').addEventListener('click', startGame);
+$('btnLobby')?.addEventListener('click', backToLobby);
+$('btnBuyAlly')?.addEventListener('click', () => { buyAlly('robot'); });
 $('btnEvoYes').addEventListener('click', doEvolve);
 $('btnEvoNo').addEventListener('click', closeEvolvePanel);
 
@@ -3871,6 +4398,7 @@ function animate() {
     pathBudget = 2;
     updatePlayer(dt);
     updateMonsters(dt);
+    updateAlly(dt);
     updatePickups(dt);
     updateWaves(dt);
     if (G.firing && player.fireCd <= 0 && !player.reloading) tryShoot();
@@ -3894,6 +4422,7 @@ function animate() {
   }
 
   updateParticles(dt);
+  updateTracers(dt);
   followLight.position.set(player.pos.x, CFG.EYE + 0.6, player.pos.z);
 
   renderer.render(scene, camera);
@@ -3957,7 +4486,12 @@ function boot() {
     layoutWeaponForAspect();
 
     // 调试钩子（便于自动化验证与后续排查）
-    window.__DBG = { G, player, monsters, Level, CFG, WEAPONS, spawnMonster, killMonster, damageMonster, tryShoot, startReload, doEvolve, scene, camera, THREE };
+    window.__DBG = { G, player, monsters, Level, CFG, WEAPONS, spawnMonster, killMonster, damageMonster, tryShoot, startReload, doEvolve, scene, camera, THREE,
+      ally, profile, ALLY_DEFS, addGold, buyAlly, saveProfile, loadProfile, startGame, backToLobby, damageAlly, spawnAllyNear, damagePlayer, updateAlly, updateMonsters };
+
+    loadProfile();
+    updateGoldUI();
+    refreshShopUI();
 
     loadingEl.classList.add('hide');
     animate();
