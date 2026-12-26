@@ -185,6 +185,35 @@
   .pRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:5px;
     background:rgba(9,15,22,.82);border:1px solid rgba(120,170,220,.16);text-align:left}
   .pRow.local{background:rgba(18,32,28,.86);border-color:rgba(120,230,180,.3)}
+
+  .pidLine{margin-top:8px;font-size:9.5px;letter-spacing:.08em;color:#6f8296}
+  .pidLine b{color:#a9c6e0}
+
+  /* —— 云端封禁区块 —— */
+  .cloudBox{width:min(720px,94vw);margin:0 0 12px;padding:9px 10px;border-radius:6px;
+    background:rgba(10,18,28,.86);border:1px solid rgba(120,170,220,.2);text-align:left}
+  .cloudHead{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    font-size:10.5px;letter-spacing:.04em;color:#a9c6e0;margin-bottom:7px}
+  .cloudHead .cState{font-size:9.5px;padding:2px 8px;border-radius:999px;border:1px solid rgba(150,190,230,.28);color:#8fa2b4}
+  .cloudHead .cState.ok{color:#8ee6a8;border-color:rgba(140,230,168,.4)}
+  .cloudHead .cState.err{color:#ff9a8a;border-color:rgba(255,140,140,.4)}
+  .cloudRow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .cloudRow .cId{font-size:10px;color:#8fa2b4;letter-spacing:.04em}
+  .cloudRow .cId b{color:#cfe6ff;font-size:11px}
+  .cloudRow .rmInput{width:min(150px,36vw);font-size:11px;padding:7px 9px}
+  .cloudRow .rmInput.tok{width:min(280px,66vw)}
+  .pbtn{font-family:inherit;font-size:10px;padding:5px 9px;border-radius:4px;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid rgba(150,190,230,.26);color:#cfe0ee;white-space:nowrap}
+  .pbtn.b{color:#ffb3b3;border-color:rgba(255,140,140,.4)}
+  .pbtn.g{color:#a9f0c0;border-color:rgba(150,230,170,.4)}
+  .pbtn.y{color:#ffd98a;border-color:rgba(255,217,138,.4)}
+  .pbtn.o{color:#ffb07a;border-color:rgba(255,176,122,.4)}
+  body.touch .pbtn{padding:7px 10px;font-size:10.5px}
+  .cloudList{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+  .cRow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#c6d8e8;
+    padding:4px 6px;border-radius:4px;background:rgba(255,255,255,.03)}
+  .cRow .cid{color:#8fa2b4;font-size:10px}
+  .cRow .pStat{margin-left:auto}
   .pRow .pName{font-size:12px;color:#dfeaf5;letter-spacing:.03em}
   .pRow .pId{font-size:9px;color:#6f8598;letter-spacing:.04em}
   .pRow .pStat{font-size:9.5px;padding:2px 8px;border-radius:999px;border:1px solid;letter-spacing:.06em}
@@ -429,7 +458,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.8</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.9</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -483,6 +512,7 @@
       <button class="sbEntry dev" id="btnDev" style="display:none">开 发 者 后 台</button>
     </div>
     <div class="banNote" id="banNote"></div>
+    <div class="pidLine" id="pidLine">我的ID：—</div>
     <div class="tip" id="startTip">WASD 移动 · 鼠标瞄准 · 左键射击 · R 换弹 · Shift 冲刺 · 右键/开镜瞄准 · Q 进化</div>
   </div>
 
@@ -513,6 +543,28 @@
       <button class="bigBtn devAddBtn" id="btnDevAdd">添 加</button>
       <input id="devSearch" class="rmInput devIn" placeholder="搜索名称 / ID" autocomplete="off" />
       <button class="ghostBtn" id="btnDevBack">返 回</button>
+    </div>
+    <div class="cloudBox">
+      <div class="cloudHead">
+        <span>☁ 云端封禁 · GitHub Pages 上的 bans.json</span>
+        <span class="cState" id="cloudState">未同步</span>
+      </div>
+      <div class="cloudRow">
+        <span class="cId">我的ID <b id="myPid">—</b></span>
+        <input id="cloudPid" class="rmInput devIn" placeholder="要封的玩家ID" autocomplete="off" />
+        <button class="pbtn b" data-cact="banned">封号</button>
+        <button class="pbtn g" data-cact="normal">解封</button>
+        <button class="pbtn y" data-cact="review">审核</button>
+        <button class="pbtn o" data-cact="anomaly">异常</button>
+      </div>
+      <div class="cloudRow">
+        <input id="cloudToken" class="rmInput devIn tok" type="password" placeholder="GitHub Token（contents:write，只存本机）" autocomplete="off" />
+        <button class="pbtn" id="btnTokenSave">存 Token</button>
+        <button class="pbtn" id="btnTokenClear">清 Token</button>
+        <button class="pbtn" id="btnCloudPull">拉取云端</button>
+        <button class="pbtn" id="btnCloudCopy">复制 bans.json</button>
+      </div>
+      <div class="cloudList" id="cloudList"></div>
     </div>
     <div class="devList" id="devList"></div>
   </div>
@@ -3609,6 +3661,7 @@ const profile = {
   slotsBought: 0,
   redeemed: [],                         // 已兑换过的兑换码 id
   dev: false,                           // 开发者权限（隐藏码兑换）
+  playerId: '',                         // 本机玩家ID（云端封禁用，首次运行生成）
   myStatus: 'normal',                   // 本机玩家状态：normal | review | anomaly | banned
   roster: [],                           // 玩家名录（本地管理）
 };
@@ -3643,6 +3696,7 @@ function loadProfile() {
     profile.slotsBought = Math.max(0, Math.floor(d.slotsBought || 0));
     profile.redeemed = Array.isArray(d.redeemed) ? d.redeemed.filter(x => typeof x === 'string').slice(0, 64) : [];
     profile.dev = !!d.dev;
+    profile.playerId = (typeof d.playerId === 'string' && /^[A-Za-z0-9_-]{3,24}$/.test(d.playerId)) ? d.playerId : '';
     profile.myStatus = ['normal', 'review', 'anomaly', 'banned'].includes(d.myStatus) ? d.myStatus : 'normal';
     profile.roster = Array.isArray(d.roster)
       ? d.roster.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string').slice(0, 60)
@@ -3672,7 +3726,8 @@ function saveProfile() {
       gold: profile.gold, diamonds: profile.diamonds, killsToDia: profile.killsToDia,
       totalGold: profile.totalGold, slotsBought: profile.slotsBought,
       allies: profile.allies, deployed: profile.deployed, redeemed: profile.redeemed,
-      dev: profile.dev, myStatus: profile.myStatus, roster: profile.roster, t: Date.now(),
+      dev: profile.dev, myStatus: profile.myStatus, roster: profile.roster,
+      playerId: profile.playerId, t: Date.now(),
     }));
   } catch (e) {}
 }
@@ -5300,6 +5355,9 @@ function openDev() {
   sc.classList.remove('hide');
   G.state = 'dev';
   devRender();
+  syncPidLine();
+  cloudRender();
+  cloudPull(false);
 }
 
 function closeDev() {
@@ -5373,6 +5431,271 @@ function bindDevUI() {
       setPlayerStatus(id, act);
     });
   }
+}
+
+/* ============================================================
+   21.47 云端封禁：GitHub Pages 上的 bans.json（免费 · 非隧道）
+   —— 所有玩家读取同一个 bans.json；开发者用 GitHub Token 写入
+   ============================================================ */
+const CLOUD = {
+  apiBase: 'https://api.github.com',
+  repo: 'xderoid3/backrooms-weapon-evolution',
+  branch: 'main',
+  file: 'bans.json',
+  map: {},          // { playerId: { status, t } }
+  updated: 0,
+  state: 'idle',    // idle | loading | ok | err
+  msg: '',
+};
+
+function cloudFileUrl() {
+  return location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + CLOUD.file;
+}
+
+function cloudToken() { try { return localStorage.getItem('bwe_gh_token') || ''; } catch (e) { return ''; } }
+function cloudSetToken(t) {
+  try { t ? localStorage.setItem('bwe_gh_token', t) : localStorage.removeItem('bwe_gh_token'); } catch (e) {}
+}
+
+function myPlayerId() {
+  if (!profile.playerId || !/^[A-Za-z0-9_-]{3,24}$/.test(profile.playerId)) {
+    profile.playerId = 'p' + Math.random().toString(36).slice(2, 8);
+    saveProfile();
+  }
+  return profile.playerId;
+}
+
+function syncPidLine() {
+  const el = $('pidLine');
+  if (el) el.innerHTML = '我的ID：<b>' + myPlayerId() + '</b>　·　报给开发者就能封号 / 解封';
+  const mp = $('myPid');
+  if (mp) mp.textContent = myPlayerId();
+}
+
+/* —— 读云端 —— */
+async function cloudPull(manual) {
+  CLOUD.state = 'loading';
+  cloudRender();
+  try {
+    const r = await fetch(cloudFileUrl() + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    CLOUD.map = (d && d.players && typeof d.players === 'object') ? d.players : {};
+    CLOUD.updated = Number(d && d.updated) || 0;
+    CLOUD.state = 'ok';
+    CLOUD.msg = '';
+    applyCloudStatus();
+  } catch (e) {
+    CLOUD.state = 'err';
+    CLOUD.msg = (e && e.message) || '拉取失败';
+  }
+  cloudRender();
+  if (manual) {
+    showToast(CLOUD.state === 'ok'
+      ? '已从云端同步 · ' + Object.keys(CLOUD.map).length + ' 条记录'
+      : '云端拉取失败：' + CLOUD.msg, 2400);
+  }
+  return CLOUD.state === 'ok';
+}
+
+function applyCloudStatus() {
+  const rec = CLOUD.map[myPlayerId()];
+  // 云端拉取成功时以云端为准：没记录 = 正常（否则解封后本地还卡在封禁状态）
+  const st = (rec && STATUS_META[rec.status]) ? rec.status : (CLOUD.state === 'ok' ? 'normal' : null);
+  if (st && profile.myStatus !== st) {
+    profile.myStatus = st;
+    saveProfile();
+  }
+  syncBanNote();
+}
+
+/* —— 写云端（GitHub Contents API） —— */
+function b64utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function unb64utf8(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function ghHeaders() {
+  const h = { 'Accept': 'application/vnd.github+json' };
+  const t = cloudToken();
+  if (t) h['Authorization'] = 'Bearer ' + t;
+  return h;
+}
+
+async function ghGetFile() {
+  const url = CLOUD.apiBase + '/repos/' + CLOUD.repo + '/contents/' + CLOUD.file + '?ref=' + CLOUD.branch;
+  const r = await fetch(url, { headers: ghHeaders(), cache: 'no-store' });
+  if (r.status === 404) return { sha: null, data: { updated: 0, players: {} } };
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const j = await r.json();
+  let data = { updated: 0, players: {} };
+  try { data = JSON.parse(unb64utf8(j.content)); } catch (e) {}
+  if (!data.players || typeof data.players !== 'object') data.players = {};
+  return { sha: j.sha, data };
+}
+
+async function ghPutFile(data) {
+  if (!cloudToken()) throw new Error('没填 Token：可点「复制 bans.json」手动粘到 GitHub');
+  const got = await ghGetFile();
+  const body = {
+    message: 'chore(bans): 更新玩家状态 ' + new Date().toISOString().slice(0, 16),
+    content: b64utf8(JSON.stringify(data, null, 2) + '\n'),
+    branch: CLOUD.branch,
+  };
+  if (got.sha) body.sha = got.sha;
+  const url = CLOUD.apiBase + '/repos/' + CLOUD.repo + '/contents/' + CLOUD.file;
+  const put = () => fetch(url, {
+    method: 'PUT',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+    body: JSON.stringify(body),
+  });
+  let r = await put();
+  if (r.status === 409) {
+    const again = await ghGetFile();
+    if (again.sha) body.sha = again.sha; else delete body.sha;
+    r = await put();
+  }
+  if (!r.ok) {
+    let m = '';
+    try { m = (await r.json()).message || ''; } catch (e) {}
+    throw new Error('GitHub ' + r.status + (m ? '：' + m : ''));
+  }
+  CLOUD.map = data.players;
+  CLOUD.updated = data.updated || Date.now();
+  CLOUD.state = 'ok';
+  applyCloudStatus();
+  cloudRender();
+}
+
+let cloudQueue = Promise.resolve();
+function cloudSetStatus(pid, status) {
+  cloudQueue = cloudQueue.then(() => doCloudSetStatus(pid, status)).catch(() => {});
+  return cloudQueue;
+}
+
+async function doCloudSetStatus(pid, status) {
+  const id = String(pid || '').trim();
+  if (!/^[A-Za-z0-9_-]{3,24}$/.test(id)) { showToast('玩家ID格式不对（形如 p3k9x2）', 1800); return; }
+  if (!STATUS_META[status]) return;
+  let got;
+  try { got = await ghGetFile(); }
+  catch (e) { showToast('连不上 GitHub：' + e.message, 2600); return; }
+  const data = got.data || { updated: 0, players: {} };
+  data.players = data.players || {};
+  if (status === 'normal') delete data.players[id];
+  else data.players[id] = { status, t: Date.now() };
+  data.updated = Date.now();
+  try {
+    await ghPutFile(data);
+    showToast((status === 'normal' ? '已解封 ' : '已设为「' + statusMeta(status).label + '」') + id +
+      ' · 约 40 秒后全网生效', 3200);
+    if (id === myPlayerId()) applyCloudStatus();
+  } catch (e) {
+    CLOUD.lastDraft = data;
+    showToast('写入失败：' + e.message, 3600);
+  }
+}
+
+function cloudDraftJson() {
+  const data = CLOUD.lastDraft || { updated: Date.now(), players: CLOUD.map || {} };
+  return JSON.stringify(data, null, 2);
+}
+
+async function cloudCopyJson() {
+  const txt = cloudDraftJson();
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('已复制 bans.json 内容：到 GitHub 打开 bans.json 覆盖粘贴即可', 3400);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已复制 bans.json 内容', 2600); }
+    catch (e2) { showToast('复制失败，手动抄一下：' + txt.slice(0, 40) + '…', 4000); }
+    document.body.removeChild(ta);
+  }
+}
+
+function cloudRender() {
+  const st = $('cloudState');
+  if (st) {
+    const label = CLOUD.state === 'ok' ? '已同步 · ' + Object.keys(CLOUD.map).length + ' 条'
+      : CLOUD.state === 'loading' ? '同步中…'
+      : CLOUD.state === 'err' ? '离线（' + (CLOUD.msg || '连不上') + '）'
+      : '未同步';
+    st.textContent = label;
+    st.className = 'cState' + (CLOUD.state === 'ok' ? ' ok' : CLOUD.state === 'err' ? ' err' : '');
+  }
+  const tok = $('cloudToken');
+  if (tok && !tok.value && cloudToken()) tok.value = cloudToken();
+  const list = $('cloudList');
+  if (!list) return;
+  const ids = Object.keys(CLOUD.map).sort((a, b) => (CLOUD.map[b].t || 0) - (CLOUD.map[a].t || 0));
+  if (!ids.length) {
+    list.innerHTML = '<div class="cRow"><span class="cid">云端名单为空 · 封一个玩家试试</span></div>';
+    return;
+  }
+  list.innerHTML = '';
+  for (const id of ids) {
+    const rec = CLOUD.map[id] || {};
+    const meta = statusMeta(rec.status);
+    const el = document.createElement('div');
+    el.className = 'cRow';
+    el.innerHTML = '<span class="cid">#' + id + (id === myPlayerId() ? '（我）' : '') + '</span>' +
+      '<span class="pStat ' + meta.cls + '">' + meta.label + '</span>' +
+      '<button class="pbtn g" data-cunban="' + id + '">解封</button>';
+    list.appendChild(el);
+  }
+}
+
+function bindCloudUI() {
+  const tokIn = $('cloudToken');
+  if (tokIn) {
+    tokIn.value = cloudToken();
+    tokIn.addEventListener('keydown', e => e.stopPropagation());
+  }
+  const saveT = $('btnTokenSave');
+  if (saveT) saveT.addEventListener('click', () => {
+    const v = ($('cloudToken').value || '').trim();
+    if (!v) { showToast('先粘贴 Token', 1500); return; }
+    cloudSetToken(v);
+    showToast('Token 已存本机（不会写进网页）', 2200);
+  });
+  const clearT = $('btnTokenClear');
+  if (clearT) clearT.addEventListener('click', () => {
+    cloudSetToken('');
+    if ($('cloudToken')) $('cloudToken').value = '';
+    showToast('Token 已清除', 1500);
+  });
+  const pullBtn = $('btnCloudPull');
+  if (pullBtn) pullBtn.addEventListener('click', () => cloudPull(true));
+  const copyBtn = $('btnCloudCopy');
+  if (copyBtn) copyBtn.addEventListener('click', cloudCopyJson);
+
+  const box = document.querySelector('.cloudBox');
+  if (box) {
+    box.addEventListener('click', e => {
+      const un = e.target.closest('button[data-cunban]');
+      if (un) { cloudSetStatus(un.dataset.cunban, 'normal'); return; }
+      const act = e.target.closest('button[data-cact]');
+      if (!act) return;
+      const pid = ($('cloudPid') && $('cloudPid').value) || '';
+      cloudSetStatus(pid, act.dataset.cact);
+    });
+  }
+  const pidIn = $('cloudPid');
+  if (pidIn) pidIn.addEventListener('keydown', e => e.stopPropagation());
 }
 
 /* ============================================================
@@ -5877,6 +6200,7 @@ function boot() {
     sbBindUI();
     bindRedeemUI();
     bindDevUI();
+    bindCloudUI();
 
     if (isTouch) {
       document.body.classList.add('touch');
@@ -5897,13 +6221,21 @@ function boot() {
       SB, enterSandbox, exitSandbox, sbClick, sbPlaceMonster, sbPlaceAlly, sbSetPlayerIn, sbTogglePause,
       sbClearUnits, sbUpdateCamera, sbSyncUI, sbGroundPoint, WeaponView,
       redeemCode, findRedeemCode, REDEEM_CODES, openRedeem, closeRedeem, submitRedeem, HIDDEN_CODE_SIG,
-      openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry };
+      openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry,
+      CLOUD, cloudPull, cloudSetStatus, cloudRender, cloudCopyJson, myPlayerId, applyCloudStatus, ghGetFile, ghPutFile, cloudSetToken };
 
     loadProfile();
     updateGoldUI();
     refreshShopUI();
     syncDevEntry();
     devRender();
+    syncPidLine();
+    cloudRender();
+    cloudPull(false);
+    // 菜单/后台里每分钟刷一次云端状态
+    setInterval(() => {
+      if (G.state === 'menu' || G.state === 'dev') cloudPull(false);
+    }, 60000);
 
     loadingEl.classList.add('hide');
     animate();
