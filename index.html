@@ -3365,9 +3365,9 @@ function buildAllyRobot() {
   const matGun = mkMat({ color: 0x23262b, metalness: 0.82, roughness: 0.4 });
   const refs = { legs: [], arms: [], head: null, visor: null, core: null, muzzle: null, gun: null };
 
-  const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.09, 4, 12), matDark);
-  pelvis.position.y = 0.86;
-  pelvis.scale.set(1.06, 1, 0.86);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), matDark);
+  pelvis.position.y = 0.885;
+  pelvis.scale.set(1, 0.74, 0.84);
   grp.add(pelvis);
 
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.32, 5, 14), matShell);
@@ -3599,6 +3599,18 @@ function updateAlly(dt) {
   if (!ally.group) return;
 
   const W = def.weapon;
+
+  // 掉队太远（被墙卡住等）就传送回玩家身后，别让它失联
+  const dp0 = Math.hypot(player.pos.x - ally.pos.x, player.pos.z - ally.pos.z);
+  if (dp0 > 16) {
+    const s2 = collideCircle(
+      player.pos.x + Math.sin(player.yaw) * 1.2,
+      player.pos.z + Math.cos(player.yaw) * 1.2,
+      def.radius
+    );
+    ally.pos.set(s2[0], 0, s2[1]);
+  }
+
   ally.animT += dt;
   if (ally.hurtT > 0) ally.hurtT -= dt;
   if (ally.invulnT > 0) ally.invulnT -= dt;
