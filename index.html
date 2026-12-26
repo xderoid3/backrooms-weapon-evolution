@@ -321,7 +321,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.4</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.5</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -3266,11 +3266,21 @@ function updateMonsters(dt) {
     if (m.windupT > 0) {
       m.windupT -= dt;
       if (m.windupT <= 0) {
-        // 判定命中
-        if (dist < m.cfg.atkRange + 0.55) {
-          if (tgtAlly && tgtAlly.alive) damageAlly(tgtAlly, m.cfg.dmg, m.pos);
-          else damagePlayer(m.cfg.dmg, m.pos);
-          m.attackAnim = 0.35;
+        // 判定命中：必须按“真正的受害者”重算距离。
+        // 队友在抬手期间被打死时，原来会拿队友的距离去打远处的玩家 → 主角莫名其妙跟着死。
+        const live = (tgtAlly && tgtAlly.alive) ? tgtAlly : null;
+        if (live) {
+          const ad = Math.hypot(live.pos.x - m.pos.x, live.pos.z - m.pos.z);
+          if (ad < m.cfg.atkRange + 0.55) {
+            damageAlly(live, m.cfg.dmg, m.pos);
+            m.attackAnim = 0.35;
+          }
+        } else {
+          const pd = Math.hypot(px - m.pos.x, pz - m.pos.z);
+          if (pd < m.cfg.atkRange + 0.55) {
+            damagePlayer(m.cfg.dmg, m.pos);
+            m.attackAnim = 0.35;
+          }
         }
         m.attackT = m.cfg.atkCd;
       }
