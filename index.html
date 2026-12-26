@@ -144,6 +144,65 @@
     transition:transform .1s,background .15s}
   .sbEntry:active{transform:translateY(1px);background:rgba(30,52,70,.75)}
 
+  .entryRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .entryRow .sbEntry{margin-top:0}
+
+  /* —— 兑换码 —— */
+  #redeemScreen{z-index:29;background:radial-gradient(ellipse at 50% 42%,rgba(22,30,22,.985),rgba(3,5,3,.997) 74%)}
+  .rmTitle{font-size:clamp(22px,6vw,34px);letter-spacing:.22em;color:#d9f0c8;font-weight:700;
+    text-shadow:0 0 24px rgba(150,240,170,.22)}
+  .rmTip{font-size:10.5px;line-height:1.8;color:#8fa17d;letter-spacing:.05em;margin:14px 0 16px;max-width:420px}
+  .rmInput{width:min(460px,92vw);padding:12px 14px;font-family:inherit;font-size:13px;letter-spacing:.04em;
+    color:#e8ffdd;background:rgba(8,14,8,.9);border:1px solid rgba(140,220,150,.35);border-radius:3px;
+    text-align:center;outline:none}
+  .rmInput:focus{border-color:#8ee6a0;box-shadow:0 0 0 2px rgba(120,230,150,.16)}
+  .rmBtns{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  .rmBtns .bigBtn{margin-top:0;padding:11px 30px;font-size:13px}
+  .rmMsg{min-height:20px;margin-top:14px;font-size:12px;letter-spacing:.05em;color:#9fb1c4}
+  .rmMsg.ok{color:#8ef0a8}
+  .rmMsg.bad{color:#ff9a8a}
+  .rmMsg.gold{color:#ffd98a}
+  .rmKnown{margin-top:22px;font-size:10px;line-height:1.9;color:#6f8a63;letter-spacing:.06em}
+  .rmKnown b{color:#a8e6b4}
+  .sbEntry.dev{color:#ffd3d3;border-color:rgba(255,150,150,.45);background:rgba(38,16,16,.6)}
+  .banNote{display:none;margin-top:12px;font-size:11px;line-height:1.7;letter-spacing:.05em;color:#ff9a8a;
+    max-width:520px;padding:7px 12px;border:1px solid rgba(255,140,140,.35);border-radius:3px;background:rgba(60,10,10,.5)}
+  .banNote.on{display:block}
+
+  /* —— 开发者后台 —— */
+  #devScreen{z-index:30;justify-content:flex-start;padding-top:26px;
+    background:radial-gradient(ellipse at 50% 35%,rgba(14,23,32,.987),rgba(2,4,7,.998) 74%)}
+  #devScreen .rmTitle{font-size:clamp(20px,5.4vw,30px);letter-spacing:.2em}
+  #devScreen .rmTip{margin:10px 0 12px}
+  .devStats{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
+  .devStats span{font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(10,20,28,.8);
+    border:1px solid rgba(120,180,230,.26);color:#9fc0d8;letter-spacing:.04em}
+  .devStats span b{color:#d8ecff}
+  .devBar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(720px,94vw);margin-bottom:12px}
+  .devIn{width:min(180px,40vw);text-align:left;font-size:12px;padding:9px 11px;letter-spacing:.02em}
+  .devAddBtn{margin-top:0;padding:9px 18px;font-size:11.5px;letter-spacing:.12em}
+  .devList{width:min(720px,94vw);display:flex;flex-direction:column;gap:6px;padding-bottom:30px}
+  .pRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:5px;
+    background:rgba(9,15,22,.82);border:1px solid rgba(120,170,220,.16);text-align:left}
+  .pRow.local{background:rgba(18,32,28,.86);border-color:rgba(120,230,180,.3)}
+  .pRow .pName{font-size:12px;color:#dfeaf5;letter-spacing:.03em}
+  .pRow .pId{font-size:9px;color:#6f8598;letter-spacing:.04em}
+  .pRow .pStat{font-size:9.5px;padding:2px 8px;border-radius:999px;border:1px solid;letter-spacing:.06em}
+  .st-normal{color:#8ee6a8;border-color:rgba(140,230,168,.4);background:rgba(60,180,110,.12)}
+  .st-review{color:#ffd98a;border-color:rgba(255,217,138,.4);background:rgba(200,160,60,.12)}
+  .st-anomaly{color:#ffb07a;border-color:rgba(255,176,122,.4);background:rgba(200,120,60,.14)}
+  .st-banned{color:#ff8f8f;border-color:rgba(255,143,143,.42);background:rgba(200,60,60,.16)}
+  .pRow .pBtns{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+  .pRow .pBtns button{font-family:inherit;font-size:10px;padding:4px 8px;border-radius:4px;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid rgba(150,190,230,.26);color:#cfe0ee;letter-spacing:.02em}
+  .pRow .pBtns button.b{color:#ffb3b3;border-color:rgba(255,140,140,.4)}
+  .pRow .pBtns button.g{color:#a9f0c0;border-color:rgba(150,230,170,.4)}
+  .pRow .pBtns button.y{color:#ffd98a;border-color:rgba(255,217,138,.4)}
+  .pRow .pBtns button.o{color:#ffb07a;border-color:rgba(255,176,122,.4)}
+  .pRow .pBtns button.dim{color:#8fa2b4;border-color:rgba(150,190,230,.18)}
+  body.touch .pRow .pBtns button{padding:7px 10px;font-size:10.5px}
+  body.touch .pRow{padding:10px}
+
   /* —— 沙盒面板 —— */
   #sandboxUI{position:fixed;left:0;right:0;top:58px;z-index:27;display:none;flex-direction:column;
     align-items:center;gap:5px;padding:0 8px;pointer-events:none}
@@ -370,7 +429,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.6</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.7</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -418,8 +477,44 @@
       <div class="shopNote">击杀任意实体 +1 金币，每 5 只额外 +1 钻石 · 金币买队友，钻石买装备位<br>同类队友可以重复买、数量叠加，每台占 1 个装备位 ·「撤 1」腾位不退款，有空位可免费「上阵 +1」· 全部存本地存档</div>
     </div>
     <button class="bigBtn" id="btnStart">进 入 后 室</button>
-    <button class="sbEntry" id="btnSandbox">沙 盒 模 式 · 自由放置</button>
+    <div class="entryRow">
+      <button class="sbEntry" id="btnSandbox">沙 盒 模 式 · 自由放置</button>
+      <button class="sbEntry" id="btnRedeem">兑 换 码</button>
+      <button class="sbEntry dev" id="btnDev" style="display:none">开 发 者 后 台</button>
+    </div>
+    <div class="banNote" id="banNote"></div>
     <div class="tip" id="startTip">WASD 移动 · 鼠标瞄准 · 左键射击 · R 换弹 · Shift 冲刺 · 右键/开镜瞄准 · Q 进化</div>
+  </div>
+
+  <!-- ===== 兑换码 ===== -->
+  <div class="screen hide" id="redeemScreen">
+    <div class="kicker">REDEEM · 兑换码</div>
+    <h2 class="rmTitle">兑 换 码</h2>
+    <p class="rmTip">输入兑换码领取奖励，每个码只能用一次（记在本地存档里，换设备不通用）</p>
+    <input id="redeemInput" class="rmInput" type="text" placeholder="在这里粘贴兑换码" autocomplete="off" spellcheck="false" autocapitalize="off" />
+    <div class="rmBtns">
+      <button class="bigBtn rmOk" id="btnRedeemOk">兑 换</button>
+      <button class="ghostBtn" id="btnRedeemBack">返 回</button>
+    </div>
+    <div class="rmMsg" id="redeemMsg"></div>
+    <div class="rmKnown">可用兑换码：<b>BACKROOMS</b> · <b>EVOLVE</b><br>另外还藏着一个隐藏兑换码，自己找 🌚</div>
+  </div>
+
+  <!-- ===== 开发者后台 ===== -->
+  <div class="screen hide" id="devScreen">
+    <div class="kicker">DEVELOPER CONSOLE · 玩家状态管理</div>
+    <h2 class="rmTitle" style="color:#c6e4ff;text-shadow:0 0 24px rgba(140,200,255,.24)">开 发 者 后 台</h2>
+    <p class="rmTip">给玩家打状态：<b style="color:#ffb3b3">封号</b> / <b style="color:#a9f0c0">解封</b> /
+      <b style="color:#ffd98a">人工审核</b> / <b style="color:#ffb07a">数据异常</b>。<br>
+      本作是纯静态单机页、没有服务器，名录存在本机存档；「本机玩家」的状态是真生效的（封号后进不去后室）。</p>
+    <div class="devStats" id="devStats"></div>
+    <div class="devBar">
+      <input id="devName" class="rmInput devIn" placeholder="玩家名称" maxlength="16" autocomplete="off" />
+      <button class="bigBtn devAddBtn" id="btnDevAdd">添 加</button>
+      <input id="devSearch" class="rmInput devIn" placeholder="搜索名称 / ID" autocomplete="off" />
+      <button class="ghostBtn" id="btnDevBack">返 回</button>
+    </div>
+    <div class="devList" id="devList"></div>
   </div>
 
   <!-- ===== 进化面板 ===== -->
@@ -3512,6 +3607,10 @@ const profile = {
   allies: { robot: 0, robot2: 0 },      // 已购买数量（同类可重复购买，可叠加）
   deployed: { robot: 0, robot2: 0 },    // 当前上阵数量（占用装备位）
   slotsBought: 0,
+  redeemed: [],                         // 已兑换过的兑换码 id
+  dev: false,                           // 开发者权限（隐藏码兑换）
+  myStatus: 'normal',                   // 本机玩家状态：normal | review | anomaly | banned
+  roster: [],                           // 玩家名录（本地管理）
 };
 
 function toCount(v) { return Math.max(0, Math.floor(Number(v) || 0)); }
@@ -3542,6 +3641,15 @@ function loadProfile() {
     profile.killsToDia = Math.max(0, Math.floor(d.killsToDia || 0));
     profile.totalGold = Math.max(0, Math.floor(d.totalGold || 0));
     profile.slotsBought = Math.max(0, Math.floor(d.slotsBought || 0));
+    profile.redeemed = Array.isArray(d.redeemed) ? d.redeemed.filter(x => typeof x === 'string').slice(0, 64) : [];
+    profile.dev = !!d.dev;
+    profile.myStatus = ['normal', 'review', 'anomaly', 'banned'].includes(d.myStatus) ? d.myStatus : 'normal';
+    profile.roster = Array.isArray(d.roster)
+      ? d.roster.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string').slice(0, 60)
+          .map(x => ({ id: String(x.id).slice(0, 24), name: String(x.name).slice(0, 16),
+            status: ['normal', 'review', 'anomaly', 'banned'].includes(x.status) ? x.status : 'normal',
+            t: Number(x.t) || 0 }))
+      : [];
     if (d.allies && typeof d.allies === 'object') {
       for (const k in profile.allies) profile.allies[k] = toCount(d.allies[k]);
     }
@@ -3563,7 +3671,8 @@ function saveProfile() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       gold: profile.gold, diamonds: profile.diamonds, killsToDia: profile.killsToDia,
       totalGold: profile.totalGold, slotsBought: profile.slotsBought,
-      allies: profile.allies, deployed: profile.deployed, t: Date.now(),
+      allies: profile.allies, deployed: profile.deployed, redeemed: profile.redeemed,
+      dev: profile.dev, myStatus: profile.myStatus, roster: profile.roster, t: Date.now(),
     }));
   } catch (e) {}
 }
@@ -4625,6 +4734,13 @@ function resetGame() {
 }
 
 function startGame() {
+  if (profile.myStatus === 'banned') {
+    syncBanNote();
+    showToast('本机账号已被封禁，进不去后室', 2600);
+    const note = $('banNote');
+    if (note) { note.style.transform = 'translateX(0)'; }
+    return;
+  }
   SFX.init();
   SFX.resume();
   setWeaponModel('pistol');
@@ -4643,6 +4759,8 @@ function startGame() {
   resetAlliesForRun();
   startWave();
   relock();
+  if (profile.myStatus === 'anomaly') showToast('提示：本机账号被标记「数据异常」', 3000);
+  else if (profile.myStatus === 'review') showToast('提示：本机账号正在「人工审核」', 2600);
 }
 
 function backToLobby() {
@@ -4706,6 +4824,8 @@ function relock() {
 }
 
 window.addEventListener('keydown', e => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;   // 兑换码输入框里不接管按键
   const code = e.code;
   if (code === 'KeyW' || code === 'ArrowUp') keys.w = 1;
   else if (code === 'KeyS' || code === 'ArrowDown') keys.s = 1;
@@ -4718,7 +4838,9 @@ window.addEventListener('keydown', e => {
     else if (G.state === 'evolve') closeEvolvePanel();
   }
   else if (code === 'Escape') {
-    if (G.state === 'evolve') closeEvolvePanel();
+    if (G.state === 'redeem') closeRedeem();
+    else if (G.state === 'dev') closeDev();
+    else if (G.state === 'evolve') closeEvolvePanel();
   }
   else if (code === 'KeyF') {
     if (G.state === 'playing' && player.weapon === 'sniper') {
@@ -4971,6 +5093,289 @@ function updateLampLights(dt) {
 }
 
 /* ============================================================
+   21.4 兑换码
+   ============================================================ */
+// 隐藏码只比对“字母+数字”签名，空格、换行、各类符号写不写都不影响
+const HIDDEN_CODE_SIG = '45210Z414449NJ164M749994PPLN770856656688888444JSSHEH1HJJHSHSHJWJWJ6A4';
+
+const REDEEM_CODES = [
+  { id: 'backrooms', sig: 'BACKROOMS', gold: 200, dia: 0, slots: 0, desc: '200 金币' },
+  { id: 'evolve', sig: 'EVOLVE', gold: 150, dia: 5, slots: 0, desc: '150 金币 + 5 钻石' },
+  {
+    id: 'hidden-45210z', sig: HIDDEN_CODE_SIG, gold: 0, dia: 0, slots: 0, hidden: true, dev: true,
+    desc: '开发者权限（标题页解锁「开发者后台」）',
+  },
+];
+
+function codeSig(v) { return String(v || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }
+
+function findRedeemCode(raw) {
+  const s = codeSig(raw);
+  if (!s) return null;
+  for (const c of REDEEM_CODES) {
+    const cs = codeSig(c.sig);
+    if (cs === s) return c;
+    // 隐藏码很长，粘贴时容易被截断：只要包含了其中一大段也认
+    if (c.hidden && s.length >= 40 && cs.includes(s)) return c;
+  }
+  return null;
+}
+
+function redeemCode(raw) {
+  if (!codeSig(raw)) return { ok: false, why: 'empty' };
+  const code = findRedeemCode(raw);
+  if (!code) return { ok: false, why: 'invalid' };
+  if ((profile.redeemed || []).indexOf(code.id) >= 0) return { ok: false, why: 'used', code };
+  profile.redeemed.push(code.id);
+  profile.gold += code.gold;
+  profile.totalGold += code.gold;
+  profile.diamonds += code.dia;
+  profile.slotsBought += code.slots;
+  if (code.dev) profile.dev = true;
+  saveProfile();
+  updateGoldUI();
+  refreshShopUI();
+  if (code.dev) { syncDevEntry(); devRender(); }
+  return { ok: true, why: 'ok', code };
+}
+
+function submitRedeem() {
+  const inp = $('redeemInput');
+  const msg = $('redeemMsg');
+  const r = redeemCode(inp ? inp.value : '');
+  if (!msg) return r;
+  if (r.ok) {
+    msg.className = 'rmMsg ' + (r.code.hidden ? 'gold' : 'ok');
+    msg.textContent = (r.code.hidden ? '★ 隐藏兑换码已验证！获得 ' : '兑换成功：') + r.code.desc;
+    if (inp) { inp.value = ''; inp.focus(); }
+    if (SFX && typeof SFX.evolve === 'function') SFX.evolve();
+    showToast((r.code.hidden ? '隐藏码生效：' : '兑换成功：') + r.code.desc, 2800);
+  } else {
+    msg.className = 'rmMsg bad';
+    msg.textContent = r.why === 'empty' ? '先输入兑换码'
+      : r.why === 'used' ? '这个兑换码已经用过了'
+      : '兑换码无效，再检查一下（大小写和符号不用管）';
+  }
+  return r;
+}
+
+function openRedeem() {
+  const sc = $('redeemScreen');
+  if (!sc) return;
+  sc.classList.remove('hide');
+  const msg = $('redeemMsg');
+  if (msg) { msg.textContent = ''; msg.className = 'rmMsg'; }
+  const inp = $('redeemInput');
+  if (inp) { inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80); }
+  G.state = 'redeem';
+}
+
+function closeRedeem() {
+  const sc = $('redeemScreen');
+  if (sc) sc.classList.add('hide');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  G.state = 'menu';
+}
+
+function bindRedeemUI() {
+  const openBtn = $('btnRedeem'), okBtn = $('btnRedeemOk'), backBtn = $('btnRedeemBack'), inp = $('redeemInput');
+  if (openBtn) openBtn.addEventListener('click', openRedeem);
+  if (okBtn) okBtn.addEventListener('click', submitRedeem);
+  if (backBtn) backBtn.addEventListener('click', closeRedeem);
+  if (inp) {
+    inp.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); submitRedeem(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeRedeem(); }
+    });
+  }
+}
+
+/* ============================================================
+   21.45 开发者后台：玩家状态管理
+   ============================================================ */
+const MY_ID = 'local';
+const STATUS_META = {
+  normal: { label: '正常', cls: 'st-normal' },
+  review: { label: '人工审核', cls: 'st-review' },
+  anomaly: { label: '数据异常', cls: 'st-anomaly' },
+  banned: { label: '已封禁', cls: 'st-banned' },
+};
+
+function statusMeta(st) { return STATUS_META[st] || STATUS_META.normal; }
+
+function rosterAll() {
+  const list = [{ id: MY_ID, name: '本机玩家（你）', status: profile.myStatus || 'normal', me: true }];
+  for (const p of (profile.roster || [])) list.push(p);
+  return list;
+}
+
+function setPlayerStatus(id, status) {
+  if (!STATUS_META[status]) return;
+  if (id === MY_ID) {
+    profile.myStatus = status;
+  } else {
+    const p = (profile.roster || []).find(x => x.id === id);
+    if (!p) return;
+    p.status = status;
+    p.t = Date.now();
+  }
+  saveProfile();
+  devRender();
+  if (id === MY_ID) {
+    if (status === 'banned') showToast('已封禁本机玩家：现在进不去后室，可在后台解封', 2600);
+    else if (status === 'anomaly') showToast('本机玩家已标记「数据异常」', 2000);
+    else if (status === 'review') showToast('本机玩家已转入「人工审核」', 2000);
+    else showToast('本机玩家已恢复正常', 1600);
+  }
+}
+
+function addRosterPlayer(name) {
+  const nm = String(name || '').trim().slice(0, 16);
+  if (!nm) { showToast('先写个玩家名称', 1400); return false; }
+  profile.roster = profile.roster || [];
+  if (profile.roster.length >= 60) { showToast('名录上限 60 个', 1600); return false; }
+  profile.roster.unshift({
+    id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 890 + 110),
+    name: nm, status: 'normal', t: Date.now(),
+  });
+  saveProfile();
+  devRender();
+  return true;
+}
+
+function removeRosterPlayer(id) {
+  profile.roster = (profile.roster || []).filter(p => p.id !== id);
+  saveProfile();
+  devRender();
+}
+
+function devRender() {
+  const listBox = $('devList');
+  if (!listBox) return;
+  const all = rosterAll();
+  const stats = { normal: 0, review: 0, anomaly: 0, banned: 0 };
+  for (const p of all) stats[p.status] = (stats[p.status] || 0) + 1;
+  const st = $('devStats');
+  if (st) {
+    st.innerHTML = '<span>玩家 <b>' + all.length + '</b></span>' +
+      '<span>封禁 <b style="color:#ff9a9a">' + stats.banned + '</b></span>' +
+      '<span>待审 <b style="color:#ffd98a">' + stats.review + '</b></span>' +
+      '<span>异常 <b style="color:#ffb07a">' + stats.anomaly + '</b></span>' +
+      '<span>正常 <b style="color:#8ee6a8">' + stats.normal + '</b></span>';
+  }
+
+  const q = String(($('devSearch') && $('devSearch').value) || '').trim().toLowerCase();
+  const rows = all.filter(p => !q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q));
+
+  listBox.innerHTML = '';
+  if (!rows.length) {
+    listBox.innerHTML = '<div class="pRow"><span class="pId">没有匹配的玩家</span></div>';
+    return;
+  }
+  for (const p of rows) {
+    const meta = statusMeta(p.status);
+    const el = document.createElement('div');
+    el.className = 'pRow' + (p.me ? ' local' : '');
+    el.dataset.id = p.id;
+    el.innerHTML =
+      '<span class="pName">' + p.name + '</span>' +
+      '<span class="pId">#' + p.id + '</span>' +
+      '<span class="pStat ' + meta.cls + '">' + meta.label + '</span>' +
+      '<span class="pBtns">' +
+        '<button class="b" data-act="banned">封号</button>' +
+        '<button class="g" data-act="normal">解封</button>' +
+        '<button class="y" data-act="review">人工审核</button>' +
+        '<button class="o" data-act="anomaly">数据异常</button>' +
+        (p.me ? '' : '<button class="dim" data-act="del">移除</button>') +
+      '</span>';
+    listBox.appendChild(el);
+  }
+}
+
+function openDev() {
+  if (!profile.dev) { showToast('还没有开发者权限', 1600); return; }
+  const sc = $('devScreen');
+  if (!sc) return;
+  sc.classList.remove('hide');
+  G.state = 'dev';
+  devRender();
+}
+
+function closeDev() {
+  const sc = $('devScreen');
+  if (sc) sc.classList.add('hide');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  G.state = 'menu';
+  syncBanNote();
+}
+
+/* 标题页：封禁提示与开发者入口 */
+function syncBanNote() {
+  const note = $('banNote');
+  if (!note) return;
+  const st = profile.myStatus || 'normal';
+  if (st === 'banned') {
+    note.className = 'banNote on';
+    note.textContent = '⛔ 本机账号已被封禁，无法进入后室 · 打开「开发者后台」可解封';
+  } else if (st === 'anomaly') {
+    note.className = 'banNote on';
+    note.textContent = '⚠ 本机账号被标记为「数据异常」，仍可进入（仅提示）';
+  } else if (st === 'review') {
+    note.className = 'banNote on';
+    note.textContent = '⚠ 本机账号正在「人工审核」，仍可进入（仅提示）';
+  } else {
+    note.className = 'banNote';
+    note.textContent = '';
+  }
+}
+
+function syncDevEntry() {
+  const b = $('btnDev');
+  if (b) b.style.display = profile.dev ? '' : 'none';
+  syncBanNote();
+}
+
+function bindDevUI() {
+  const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+  bind('btnDev', openDev);
+  bind('btnDevBack', closeDev);
+  bind('btnDevAdd', () => {
+    if (addRosterPlayer($('devName').value)) {
+      $('devName').value = '';
+      showToast('已加入名录', 1200);
+    }
+  });
+
+  const nameIn = $('devName');
+  if (nameIn) {
+    nameIn.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); $('btnDevAdd').click(); }
+    });
+  }
+  const search = $('devSearch');
+  if (search) {
+    search.addEventListener('input', () => devRender());
+    search.addEventListener('keydown', e => e.stopPropagation());
+  }
+
+  const list = $('devList');
+  if (list) {
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const row = btn.closest('.pRow');
+      if (!row) return;
+      const id = row.dataset.id;
+      const act = btn.dataset.act;
+      if (act === 'del') { removeRosterPlayer(id); return; }
+      setPlayerStatus(id, act);
+    });
+  }
+}
+
+/* ============================================================
    21.5 沙盒模式：自由放置队友/怪物 · 暂停与开始 · 进入或旁观
    ============================================================ */
 const SB = {
@@ -5001,6 +5406,11 @@ function sbUnitName(k) { return SB_UNIT_NAME[k] || k; }
 
 /* —— 进入 / 退出 —— */
 function enterSandbox() {
+  if (profile.myStatus === 'banned') {
+    syncBanNote();
+    showToast('本机账号已被封禁，进不去沙盒', 2400);
+    return;
+  }
   SFX.init();
   SFX.resume();
   SB.active = true;
@@ -5465,6 +5875,8 @@ function boot() {
 
     setupTouchControls();
     sbBindUI();
+    bindRedeemUI();
+    bindDevUI();
 
     if (isTouch) {
       document.body.classList.add('touch');
@@ -5483,11 +5895,15 @@ function boot() {
       saveProfile, loadProfile, startGame, backToLobby, damageAlly, damagePlayer, updateAllies, updateMonsters,
       resetAlliesForRun, spawnAlly, updateGoldUI, hasLineOfSight, collideCircle, pickAllyTarget,
       SB, enterSandbox, exitSandbox, sbClick, sbPlaceMonster, sbPlaceAlly, sbSetPlayerIn, sbTogglePause,
-      sbClearUnits, sbUpdateCamera, sbSyncUI, sbGroundPoint, WeaponView };
+      sbClearUnits, sbUpdateCamera, sbSyncUI, sbGroundPoint, WeaponView,
+      redeemCode, findRedeemCode, REDEEM_CODES, openRedeem, closeRedeem, submitRedeem, HIDDEN_CODE_SIG,
+      openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry };
 
     loadProfile();
     updateGoldUI();
     refreshShopUI();
+    syncDevEntry();
+    devRender();
 
     loadingEl.classList.add('hide');
     animate();
