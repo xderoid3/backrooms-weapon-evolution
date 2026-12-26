@@ -462,7 +462,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.13</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.14</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -540,7 +540,7 @@
     <h2 class="rmTitle" style="color:#c6e4ff;text-shadow:0 0 24px rgba(140,200,255,.24)">开 发 者 后 台</h2>
     <p class="rmTip">给玩家打状态：<b style="color:#ffb3b3">封号</b> / <b style="color:#a9f0c0">解封</b> /
       <b style="color:#ffd98a">人工审核</b> / <b style="color:#ffb07a">数据异常</b>。<br>
-      封号/解封会写到<b style="color:#9ce8d8">公网服务器</b>（公共 MQTT broker.emqx.io 的留存消息，不用填地址也不用密钥），
+      封号/解封会写到<b style="color:#9ce8d8">公网服务器</b>（免费数据库 kvdb.io 的桶 N1KGcaxxMTGdpwLFsaxZfC，不用填地址也不用密钥），
       写完所有玩家<b>秒读</b>到。</p>
     <div class="devStats" id="devStats"></div>
     <div class="devBar">
@@ -551,7 +551,7 @@
     </div>
     <div class="cloudBox srvBox">
       <div class="cloudHead">
-        <span>🛰 服务器 · 公共 MQTT（broker.emqx.io · 免注册 · 免密钥）</span>
+        <span>🛰 服务器 · kvdb.io 数据库（桶 N1KGcaxxMTGdpwLFsaxZfC · 免注册 · 免密钥）</span>
         <span class="cState" id="netState">未连接</span>
       </div>
       <div class="cloudRow">
@@ -642,7 +642,6 @@
 }
 </script>
 
-<script src="./vendor/mqtt.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -5472,134 +5471,64 @@ const CLOUD = {
   msg: '',
 };
 
-/* —— 服务器：公共 MQTT 服务器 broker.emqx.io（免注册 · 免密钥 · 公网真服务器 · 不是内网穿透）
-   封禁名单作为「留存消息（retain）」存在服务器上，谁连上都读得到；发一条就覆盖并全服生效。 —— */
+/* —— 服务器：kvdb.io（免费 key-value 数据库 · 桶 N1KGcaxxMTGdpwLFsaxZfC）
+   名单就是桶里的一个键 bwe-bans，所有人 GET/PUT 同一个键；不用密钥、不用注册。 —— */
 const NET = {
-  url: 'wss://broker.emqx.io:8084/mqtt',
-  topic: 'bwe/bans/v1/xderoid3',
-  client: null,
-  state: 'idle',   // idle | connecting | ok | err
+  base: 'https://kvdb.io',
+  bucket: 'N1KGcaxxMTGdpwLFsaxZfC',
+  key: 'bwe-bans',
+  ttl: 3153600000,        // 键有效期约 100 年，别让它 30 天过期
+  state: 'idle',          // idle | ok | err
   latency: 0,
   lastAt: 0,
-  msg: '',
-  waiter: null,
-  gotOnce: false,
   lastPull: 0,
+  msg: '',
 };
 
-function mqClientId() { return 'bw_' + Math.random().toString(36).slice(2, 10); }
+function netUrl() { return NET.base + '/' + NET.bucket + '/' + NET.key; }
 
-function netBoot() {
-  if (NET.client) return NET.client;
-  if (typeof mqtt === 'undefined') { NET.state = 'err'; NET.msg = 'MQTT 库没加载'; netRender(); return null; }
-  NET.state = 'connecting';
-  netRender();
-  const c = mqtt.connect(NET.url, {
-    clientId: mqClientId(),
-    connectTimeout: 9000,
-    reconnectPeriod: 3000,
-    keepalive: 30,
-    clean: true,
-  });
-  NET.client = c;
-  c.on('connect', () => {
-    NET.state = 'ok';
-    NET.msg = '';
-    netRender();
-    c.subscribe(NET.topic, { qos: 0 });
-  });
-  c.on('message', (t, payload) => {
-    if (t !== NET.topic) return;
-    let d = null;
-    try { d = JSON.parse(payload.toString()); } catch (e) { return; }
-    if (!d || typeof d !== 'object') return;
-    if (Number(d.updated) && CLOUD.updated && Number(d.updated) < CLOUD.updated) return;  // 迟到的旧名单别覆盖新状态
-    CLOUD.map = (d.players && typeof d.players === 'object') ? d.players : {};
-    CLOUD.updated = Number(d.updated) || Date.now();
-    CLOUD.state = 'ok';
-    CLOUD.msg = '';
-    NET.lastAt = CLOUD.updated;
-    NET.gotOnce = true;
-    NET.state = 'ok';
-    applyCloudStatus();
-    cloudRender();
-    netRender();
-    if (NET.waiter) { const w = NET.waiter; NET.waiter = null; w(true); }
-  });
-  c.on('error', e => {
-    NET.state = 'err';
-    NET.msg = String((e && e.message) || '连不上服务器');
-    netRender();
-    if (NET.waiter) { const w = NET.waiter; NET.waiter = null; w(false); }
-  });
-  c.on('close', () => {
-    if (NET.state === 'ok') { NET.state = 'idle'; netRender(); }
-  });
-  return c;
-}
-
-function netWaitConnect(ms) {
-  return new Promise(resolve => {
-    const c = NET.client;
-    if (!c) return resolve(false);
-    if (c.connected) return resolve(true);
-    let done = false;
-    const ok = () => { if (!done) { done = true; resolve(true); } };
-    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, ms);
-    c.once('connect', () => { clearTimeout(t); ok(); });
-  });
-}
-
-function netWaitMessage(ms) {
-  return new Promise(resolve => {
-    let done = false;
-    const finish = v => { if (!done) { done = true; NET.waiter = null; resolve(v); } };
-    NET.waiter = finish;
-    setTimeout(() => finish(false), ms);
-  });
-}
-
-/* 所有服务器操作排队执行：读和写同时跑会互相打断订阅，之前就这样把名单读空过 */
-let netQueue = Promise.resolve();
-function netQueued(fn) {
-  const p = netQueue.then(fn, fn);
-  netQueue = p.catch(() => {});
-  return p;
-}
-function netPull(manual) { return netQueued(() => netPullNow(manual)); }
-function netPublish(players) { return netQueued(() => netPublishNow(players)); }
-
-/* 重新订阅一次，服务器会把留存消息推过来（留存消息 = 服务器上存的那一份名单） */
-async function netReadRetained(ms) {
-  const c = NET.client;
-  if (!c) return false;
-  await new Promise(r => { try { c.unsubscribe(NET.topic, () => r()); } catch (e) { r(); } });
-  const wait = netWaitMessage(ms || 2800);
+async function netFetch(url, opts, ms) {
+  const ctl = new AbortController();
+  const limit = ms || 9000;
+  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, limit);
   const t0 = (performance && performance.now) ? performance.now() : Date.now();
-  c.subscribe(NET.topic, { qos: 0 });
-  const got = await wait;
-  if (got) NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
-  return got;
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}));
+    NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
+    const txt = await r.text();
+    if (r.status === 404) return { notFound: true, status: 404, text: txt };
+    if (!r.ok) throw new Error('HTTP ' + r.status + (txt ? ' ' + txt.slice(0, 40) : ''));
+    return { status: r.status, text: txt };
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('超时（' + Math.round(limit / 1000) + ' 秒）');
+    throw e;
+  } finally { clearTimeout(timer); }
 }
 
-/* 读：重新订阅一次，服务器会把留存名单推给我们就（留存消息 = 服务器上存的那一份） */
+async function netRead() {
+  const r = await netFetch(netUrl() + '?_=' + Date.now(), {}, 9000);
+  if (r.notFound) return { updated: 0, players: {} };
+  let d = null;
+  try { d = JSON.parse(r.text); } catch (e) { throw new Error('服务器返回的不是 JSON'); }
+  return {
+    updated: Number(d && d.updated) || 0,
+    players: (d && d.players && typeof d.players === 'object') ? d.players : {},
+  };
+}
+
+/* 读：直接从 kvdb 的键里取名单 */
 async function netPullNow(manual) {
   CLOUD.state = 'loading';
   cloudRender();
   netRender();
-  const t0 = (performance && performance.now) ? performance.now() : Date.now();
   try {
-    const c = netBoot();
-    if (!c) throw new Error('MQTT 库没加载');
-    let conn = await netWaitConnect(6000);
-    if (!conn && c && c.reconnect) {                       // 断了就重连一次，别一直挂着旧连接
-      try { c.reconnect(); } catch (e) {}
-      conn = await netWaitConnect(7000);
+    const d = await netRead();
+    if (d.updated >= (CLOUD.updated || 0)) {
+      CLOUD.map = d.players;
+      CLOUD.updated = d.updated;
+      NET.lastAt = d.updated;
     }
-    if (!conn) throw new Error('连不上 ' + NET.url);
-    const got = await netReadRetained(2800);
     NET.lastPull = Date.now();
-    if (!got && !Object.keys(CLOUD.map).length) { CLOUD.updated = 0; NET.lastAt = 0; }
     CLOUD.state = 'ok';
     CLOUD.msg = '';
     NET.state = 'ok';
@@ -5622,21 +5551,16 @@ async function netPullNow(manual) {
   return CLOUD.state === 'ok';
 }
 
-/* 写：把整份名单作为留存消息发到服务器，再等它回推确认（免密钥） */
+/* 写：把整份名单 PUT 到 kvdb 的键里，先刷本地，再回读核对 */
 async function netPublishNow(players) {
   const data = { updated: Date.now(), players: players || {} };
   const body = JSON.stringify(data);
-  const c = netBoot();
-  if (!c) throw new Error('MQTT 库没加载');
-  const conn = await netWaitConnect(9000);
-  if (!conn) throw new Error('连不上 ' + NET.url);
+  await netFetch(netUrl() + '?ttl=' + NET.ttl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'text/plain' },
+    body,
+  }, 12000);
 
-  const t0 = (performance && performance.now) ? performance.now() : Date.now();
-  await new Promise((resolve, reject) => {
-    c.publish(NET.topic, body, { qos: 0, retain: true }, err => err ? reject(err) : resolve());
-  });
-
-  /* 先立刻把本地名单刷成刚写的内容：页面马上就变，不用等回读（之前回读一超时就整块不刷新，就是你说的问题） */
   CLOUD.map = data.players;
   CLOUD.updated = data.updated;
   CLOUD.state = 'ok';
@@ -5649,41 +5573,51 @@ async function netPublishNow(players) {
   cloudRender();
   netRender();
 
-  /* 再回读核对一次；核对失败只提示，不回滚、不影响名单 */
-  let got = await netReadRetained(3000);
-  if (!got || CLOUD.updated !== data.updated) got = await netReadRetained(2600);
-  if (got && CLOUD.updated !== data.updated) {
-    NET.msg = '服务器上可能还是旧名单，稍后会自动再拉一次';
+  let back = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 500 * i));
+    try { back = await netRead(); } catch (e) { back = null; }
+    if (back && back.updated === data.updated) break;
   }
+  if (back && back.updated !== data.updated) NET.msg = '服务器上可能还是旧名单，稍后会再拉一次';
   return data;
 }
 
-function netKeepAlive() { /* 留存消息存在服务器上，不用续命 */ }
+/* 读写排队，避免同一刻互相覆盖 */
+let netQueue = Promise.resolve();
+function netQueued(fn) {
+  const p = netQueue.then(fn, fn);
+  netQueue = p.catch(() => {});
+  return p;
+}
+function netPull(manual) { return netQueued(() => netPullNow(manual)); }
+function netPublish(players) { return netQueued(() => netPublishNow(players)); }
+
+function netKeepAlive() { /* kvdb 的键写了 ttl，不用续命 */ }
 
 function netRender() {
   const st = $('netState');
   if (st) {
     const label = NET.state === 'ok' ? '在线 · ' + NET.latency + 'ms'
-      : NET.state === 'connecting' ? '连接中…'
       : NET.state === 'err' ? '连不上'
       : '未连接';
     st.textContent = label;
     st.className = 'cState' + (NET.state === 'ok' ? ' ok' : NET.state === 'err' ? ' err' : '');
   }
   const tp = $('netTopic');
-  if (tp) tp.textContent = 'broker.emqx.io';
+  if (tp) tp.textContent = 'kvdb.io / ' + NET.bucket.slice(0, 8) + '…';
   const hint = $('netHint');
   if (hint) {
     const n = Object.keys(CLOUD.map).length;
     const when = NET.lastAt ? new Date(NET.lastAt).toLocaleString('zh-CN', { hour12: false }) : '—';
     const pulled = NET.lastPull ? new Date(NET.lastPull).toLocaleTimeString('zh-CN', { hour12: false }) : '—';
     hint.innerHTML = NET.state === 'err'
-      ? ('⚠ 服务器暂时连不上（' + NET.msg + '），每 8 秒会自动重试，也会退回仓库文件兜底')
-      : ('服务器：<b>broker.emqx.io</b>（公共 MQTT · 免注册 · 免密钥）<br>名单 <b>' + n +
-         '</b> 条 · 名单时间 <b>' + when + '</b> · 最后一次刷新 <b>' + pulled + '</b> · 后台每 8 秒自动刷新');
+      ? ('⚠ 服务器暂时连不上（' + NET.msg + '），每 8 秒自动重试，也会退回仓库文件兜底')
+      : ('服务器：<b>kvdb.io</b>（免费数据库 · 桶 <b>' + NET.bucket + '</b> · 键 <b>' + NET.key + '</b>）<br>名单 <b>' + n +
+         '</b> 条 · 名单时间 <b>' + when + '</b> · 最后刷新 <b>' + pulled + '</b> · 后台每 8 秒自动刷新');
   }
   const head = $('cloudHeadTxt');
-  if (head) head.textContent = '☁ 云端封禁 · 服务器名单';
+  if (head) head.textContent = '☁ 云端封禁 · kvdb 名单';
 }
 
 function cloudFileUrl() {
@@ -6475,7 +6409,7 @@ function boot() {
       redeemCode, findRedeemCode, REDEEM_CODES, openRedeem, closeRedeem, submitRedeem, HIDDEN_CODE_SIG,
       openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry,
       CLOUD, cloudPull, cloudSetStatus, cloudRender, cloudCopyJson, myPlayerId, applyCloudStatus, ghGetFile, ghPutFile, cloudSetToken,
-      NET, netPull, netPublish, netRender, netBoot, netKeepAlive };
+      NET, netPull, netPublish, netRender, netKeepAlive, netRead };
 
     loadProfile();
     updateGoldUI();
