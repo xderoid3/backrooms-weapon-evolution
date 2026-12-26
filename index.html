@@ -429,7 +429,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.7</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.8</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -604,10 +604,10 @@ const WEAPONS = {
     key: 'sniper', name: 'AWM 狙击枪', dmg: 50, cd: 1.05, mag: 5,
     reload: 2.3, spread: 0.075, adsSpread: 0.0, bloom: 0.03, recoil: 2.6,
   },
-  // 第三级：狙击枪之后的 3 级自动手枪（0.5 秒 1.5 发 · 每发 20 · 换弹 0.75 秒）
+  // 第三级：狙击枪之后的 3 级自动手枪（0.5 秒 5 发 · 每发 20 · 32 发弹匣 · 换弹 0.75 秒）
   auto3: {
-    key: 'auto3', name: '3级自动手枪', dmg: 20, cd: 0.5 / 1.5, mag: 12,
-    reload: 0.75, spread: 0.024, adsSpread: 0.008, bloom: 0.004, recoil: 0.8,
+    key: 'auto3', name: '3级自动手枪', dmg: 20, cd: 0.5 / 5, mag: 32,
+    reload: 0.75, spread: 0.026, adsSpread: 0.009, bloom: 0.005, recoil: 0.72,
   },
 };
 
@@ -616,7 +616,7 @@ const WEAPON_CHAIN = ['pistol', 'sniper', 'auto3'];
 const WEAPON_CARD = {
   pistol: { lv: 1, sp: '射速快 · 12 发弹匣<br>近距离连续输出' },
   sniper: { lv: 2, sp: '栓动射击 · 5 发弹匣<br>可开镜远距离点杀' },
-  auto3: { lv: 3, sp: '全自动 · 0.5 秒 1.5 发<br>12 发弹匣 · 换弹 0.75 秒' },
+  auto3: { lv: 3, sp: '全自动 · 0.5 秒 5 发<br>32 发弹匣 · 换弹 0.75 秒' },
 };
 
 // 后室实体：数值按用户规则，细菌固定 150 血 / 50 伤害
