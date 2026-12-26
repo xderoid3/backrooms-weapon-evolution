@@ -1,0 +1,8 @@
+name = "bwe-bans"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# 一个 KV 命名空间，用来存封禁名单
+[[kv_namespaces]]
+binding = "BANS"
+id = "把 Cloudflare 控制台里 KV 命名空间的 ID 粘到这里"
