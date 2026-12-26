@@ -139,6 +139,31 @@
     box-shadow:0 0 34px rgba(240,205,110,.28),inset 0 1px 0 rgba(255,255,255,.6);
     font-family:inherit;transition:transform .1s,filter .15s}
   .bigBtn:active{transform:translateY(1px) scale(.99);filter:brightness(1.08)}
+  .sbEntry{margin-top:12px;padding:10px 26px;font-size:11.5px;letter-spacing:.2em;font-family:inherit;cursor:pointer;
+    color:#bfe6ff;background:rgba(18,30,42,.6);border:1px solid rgba(130,200,255,.42);border-radius:2px;
+    transition:transform .1s,background .15s}
+  .sbEntry:active{transform:translateY(1px);background:rgba(30,52,70,.75)}
+
+  /* —— 沙盒面板 —— */
+  #sandboxUI{position:fixed;left:0;right:0;top:58px;z-index:27;display:none;flex-direction:column;
+    align-items:center;gap:5px;padding:0 8px;pointer-events:none}
+  #sandboxUI.on{display:flex}
+  #sandboxUI .sbRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;
+    pointer-events:auto;max-width:min(600px,96vw)}
+  .sbBtn,.sbUnit{font-family:inherit;font-size:11px;letter-spacing:.05em;padding:6px 9px;border-radius:7px;
+    border:1px solid rgba(190,215,240,.26);background:rgba(8,13,18,.78);color:#dfe9f2;cursor:pointer;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+  .sbBtn{color:#ffe1ad;border-color:rgba(255,210,130,.38)}
+  .sbUnit.on{background:rgba(96,226,206,.24);border-color:#78e6d2;color:#d3fffa;
+    box-shadow:inset 0 0 0 1px rgba(120,230,210,.35)}
+  .sbInfo{font-size:10px;color:#9fb1c4;align-self:center;padding:0 4px;letter-spacing:.04em}
+  #hud.sb .hudTop{display:none}
+  #sbPill{position:fixed;left:10px;top:10px;z-index:28;display:none;font-family:inherit;font-size:10.5px;
+    letter-spacing:.08em;padding:5px 9px;border-radius:999px;color:#cfe9ff;cursor:pointer;
+    background:rgba(8,13,18,.72);border:1px solid rgba(150,205,255,.42);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #sbPill.on{display:block}
+  #sandboxUI.off{display:none}
   .ghostBtn{margin-top:12px;padding:10px 26px;font-size:11px;letter-spacing:.18em;color:#9c8a53;
     background:transparent;border:1px solid rgba(200,175,110,.3);border-radius:2px;cursor:pointer;font-family:inherit}
   .tip{font-size:9.5px;color:#6b5f36;letter-spacing:.16em;margin-top:18px}
@@ -309,6 +334,28 @@
 
   <div id="evolveHint">能量已满 &nbsp;·&nbsp; <b style="color:#c9fff8">Q</b> 枪械进化</div>
 
+  <!-- ===== 沙盒模式面板 ===== -->
+  <div id="sandboxUI">
+    <div class="sbRow">
+      <button class="sbBtn" id="sbPause">⏸ 暂停</button>
+      <button class="sbBtn" id="sbPlayer">👁 玩家进入</button>
+      <button class="sbBtn" id="sbClear">🧹 清空</button>
+      <button class="sbBtn" id="sbExit">✕ 退出沙盒</button>
+      <span class="sbInfo" id="sbInfo">怪 0 · 队友 0</span>
+    </div>
+    <div class="sbRow" id="sbUnits">
+      <button class="sbUnit" data-unit="robot">001 机械</button>
+      <button class="sbUnit" data-unit="robot2">002 机械</button>
+      <button class="sbUnit" data-unit="bacteria">细菌</button>
+      <button class="sbUnit" data-unit="smiler">微笑者</button>
+      <button class="sbUnit" data-unit="hound">猎犬</button>
+      <button class="sbUnit" data-unit="stealer">剥皮者</button>
+      <button class="sbUnit" data-unit="moth">死亡蛾</button>
+      <button class="sbUnit" data-unit="faceling">无面者</button>
+      <button class="sbUnit" data-unit="erase">🧽 橡皮</button>
+    </div>
+  </div>
+
   <div id="touchUI">
     <div id="stickBase"><div id="stickKnob"></div></div>
     <div class="tbtn" id="btnFire">射击</div>
@@ -317,11 +364,13 @@
     <div class="tbtn" id="btnEvo">枪械进化</div>
   </div>
 
+  <button id="sbPill">⇤ 退出场景</button>
+
   <div id="toast"></div>
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.5</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.6</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -369,6 +418,7 @@
       <div class="shopNote">击杀任意实体 +1 金币，每 5 只额外 +1 钻石 · 金币买队友，钻石买装备位<br>同类队友可以重复买、数量叠加，每台占 1 个装备位 ·「撤 1」腾位不退款，有空位可免费「上阵 +1」· 全部存本地存档</div>
     </div>
     <button class="bigBtn" id="btnStart">进 入 后 室</button>
+    <button class="sbEntry" id="btnSandbox">沙 盒 模 式 · 自由放置</button>
     <div class="tip" id="startTip">WASD 移动 · 鼠标瞄准 · 左键射击 · R 换弹 · Shift 冲刺 · 右键/开镜瞄准 · Q 进化</div>
   </div>
 
@@ -3050,9 +3100,12 @@ function killMonster(m) {
   G.kills++;
   G.waveKilled++;
   player.energy += CFG.ENERGY_KILL;
-  addGold(1);
-  addKillProgress();
-  G.goldRun++;
+  // 沙盒里击杀不给金币/钻石/成就进度，避免刷资源
+  if (!SB.active) {
+    addGold(1);
+    addKillProgress();
+    G.goldRun++;
+  }
   SFX.kill();
   updateEnergyUI();
   spawnBlood(m.pos.clone().setY(m.cfg.height * 0.5), new THREE.Vector3(0, 0.3, 0), m.typeKey);
@@ -3245,6 +3298,25 @@ function updateMonsters(dt) {
       if (a) { tgx = a.pos.x; tgz = a.pos.z; tgtAlly = a; }
     }
 
+    // 沙盒旁观（玩家没进场景）：怪物只打队友，没队友就原地待机，绝不去扑看不见的玩家
+    if (SB.active && !SB.playerIn) {
+      const a2 = pickAllyTarget(m.pos.x, m.pos.z, 1e9);
+      if (!a2) {
+        m.vel.set(0, 0, 0);
+        m.windupT = 0;
+        if (m.attackT > 0) m.attackT -= dt;
+        m.group.position.set(
+          m.pos.x,
+          m.typeKey === 'moth' ? 0.26 + Math.sin(m.animT * 1.5 + m.phase) * 0.13 : 0,
+          m.pos.z
+        );
+        m.group.rotation.y = m.yaw;
+        updateMonsterAnim(m, dt);
+        continue;
+      }
+      tgx = a2.pos.x; tgz = a2.pos.z; tgtAlly = a2;
+    }
+
     // 距离 & 视线
     const dx = tgx - m.pos.x, dz = tgz - m.pos.z;
     const dist = Math.hypot(dx, dz);
@@ -3275,7 +3347,7 @@ function updateMonsters(dt) {
             damageAlly(live, m.cfg.dmg, m.pos);
             m.attackAnim = 0.35;
           }
-        } else {
+        } else if (!(SB.active && !SB.playerIn)) {
           const pd = Math.hypot(px - m.pos.x, pz - m.pos.z);
           if (pd < m.cfg.atkRange + 0.55) {
             damagePlayer(m.cfg.dmg, m.pos);
@@ -3881,6 +3953,12 @@ function disposeAllyGroup(g) {
 
 function allySpawnPoint(a) {
   const def = a.def;
+  // 沙盒放置的队友：复活时回到自己原来的点位
+  if (a.homePos) {
+    const solvedHome = collideCircle(a.homePos.x, a.homePos.z, def.radius);
+    a.pos.set(solvedHome[0], 0, solvedHome[1]);
+    return;
+  }
   const i = a.slot | 0;
   const side = (i % 2 === 0 ? 1 : -1) * (1.15 + Math.floor(i / 2) * 0.62);
   const bx = player.pos.x - Math.sin(player.yaw) * 1.25 + Math.cos(player.yaw) * side;
@@ -4555,6 +4633,7 @@ function startGame() {
   evolvePanelEl.classList.add('hide');
   gameOverEl.classList.add('hide');
   hudEl.classList.add('on');
+  hudEl.classList.remove('sb');
   touchUIEl.classList.toggle('on', isTouch);
   document.body.classList.toggle('touch', isTouch);
   $('btnAds').classList.toggle('show', false);
@@ -4571,6 +4650,7 @@ function backToLobby() {
   if (document.pointerLockElement) document.exitPointerLock();
   gameOverEl.classList.add('hide');
   hudEl.classList.remove('on');
+  hudEl.classList.remove('sb');
   touchUIEl.classList.remove('on');
   scopeEl.classList.remove('on');
   evolveHintEl.classList.remove('on');
@@ -4581,6 +4661,15 @@ function backToLobby() {
 }
 
 function gameOver() {
+  if (SB.active) {
+    // 沙盒模式：倒下不算失败，原地满血继续玩
+    player.hp = CFG.PLAYER_HP;
+    player.hurtT = 0;
+    player.shake = 0;
+    updateHpUI();
+    showToast('沙盒模式：你倒下了，已原地满血复活', 1800);
+    return;
+  }
   G.state = 'dead';
   G.firing = false;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4610,6 +4699,7 @@ function gameOver() {
 function relock() {
   if (isTouch) return;
   if (G.state !== 'playing') return;
+  if (SB.active && !SB.playerIn) return;   // 沙盒旁观时不要锁鼠标，否则点不了面板
   if (document.pointerLockElement !== canvas) {
     canvas.requestPointerLock?.();
   }
@@ -4639,6 +4729,12 @@ window.addEventListener('keydown', e => {
   else if (code === 'Space' && G.state === 'menu') {
     startGame();
   }
+  else if (code === 'KeyP') {
+    if (SB.active) sbTogglePause();
+  }
+  else if (code === 'KeyV') {
+    if (SB.active) sbSetPlayerIn(!SB.playerIn);
+  }
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
     e.preventDefault();
   }
@@ -4660,6 +4756,7 @@ canvas.addEventListener('click', () => {
 
 document.addEventListener('mousemove', e => {
   if (isTouch) return;
+  if (SB.active && !SB.playerIn) return;
   if (document.pointerLockElement !== canvas) return;
   if (G.state !== 'playing') return;
   const sens = player.ads ? 0.0011 : 0.0022;
@@ -4744,6 +4841,7 @@ function setupTouchControls() {
   let lookId = null, lx = 0, ly = 0;
   appEl.addEventListener('pointerdown', e => {
     if (G.state !== 'playing') return;
+    if (SB.active && !SB.playerIn) return;   // 沙盒旁观：拖拽是转相机，不动玩家视角
     if (e.target.closest && e.target.closest('.tbtn')) return;
     if (e.target === stick || stick.contains(e.target)) return;
     if (lookId !== null) return;
@@ -4873,6 +4971,398 @@ function updateLampLights(dt) {
 }
 
 /* ============================================================
+   21.5 沙盒模式：自由放置队友/怪物 · 暂停与开始 · 进入或旁观
+   ============================================================ */
+const SB = {
+  active: false,
+  running: true,     // 暂停开关
+  playerIn: false,   // 玩家是否进入场景
+  pick: null,        // 当前选中要放置的单位
+  yaw: 0.86,
+  pitch: -0.62,
+  dist: 13,
+  target: new THREE.Vector3(0, 1.1, 0),
+  drag: null,
+  moved: 0,
+  uiT: 0,
+};
+
+const SB_MONS = ['bacteria', 'smiler', 'hound', 'stealer', 'moth', 'faceling'];
+const SB_UNIT_NAME = {
+  robot: '001 机械', robot2: '002 机械',
+  bacteria: '细菌', smiler: '微笑者', hound: '猎犬',
+  stealer: '剥皮者', moth: '死亡蛾', faceling: '无面者', erase: '橡皮',
+};
+const SB_MAX_MON = 40, SB_MAX_ALLY = 12;
+const sbRay = new THREE.Raycaster();
+const sbNdc = new THREE.Vector2();
+
+function sbUnitName(k) { return SB_UNIT_NAME[k] || k; }
+
+/* —— 进入 / 退出 —— */
+function enterSandbox() {
+  SFX.init();
+  SFX.resume();
+  SB.active = true;
+  SB.running = true;
+  SB.playerIn = false;
+  SB.pick = null;
+  SB.yaw = 0.86; SB.pitch = -0.62; SB.dist = 13;
+
+  resetGame();             // 重新生成一张后室
+  sbClearUnits();
+  G.state = 'playing';
+  G.firing = false;
+
+  SB.target.set(player.pos.x, 1.1, player.pos.z);
+
+  startScreenEl.classList.add('hide');
+  evolvePanelEl.classList.add('hide');
+  gameOverEl.classList.add('hide');
+  hudEl.classList.remove('on');
+  touchUIEl.classList.remove('on');
+  scopeEl.classList.remove('on');
+  evolveHintEl.classList.remove('on');
+  if (document.pointerLockElement) document.exitPointerLock();
+
+  // 旁观模式：把手里的枪和准星藏起来
+  if (WeaponView.root) WeaponView.root.visible = false;
+  crosshairEl.style.opacity = '0';
+
+  $('sandboxUI').classList.add('on');
+  sbSyncUI();
+  lastT = performance.now();
+  showToast('沙盒：选单位 → 点地面放置 · 拖拽转视角 · 「暂停」冻结全场', 3200);
+}
+
+function exitSandbox() {
+  SB.active = false;
+  SB.running = true;
+  SB.playerIn = false;
+  SB.pick = null;
+  if (document.pointerLockElement) document.exitPointerLock();
+  sbClearUnits();
+  G.firing = false;
+  if (WeaponView.root) WeaponView.root.visible = true;
+  $('sandboxUI').classList.remove('on');
+  $('sandboxUI').classList.remove('off');
+  const sbPillEl = $('sbPill');
+  if (sbPillEl) sbPillEl.classList.remove('on');
+  hudEl.classList.remove('on');
+  touchUIEl.classList.remove('on');
+  scopeEl.classList.remove('on');
+  evolveHintEl.classList.remove('on');
+  gameOverEl.classList.add('hide');
+  evolvePanelEl.classList.add('hide');
+  G.state = 'menu';
+  resetGame();             // 菜单背景复原
+  G.state = 'menu';
+  player.yaw = Math.random() * TAU;
+  startScreenEl.classList.remove('hide');
+  refreshShopUI();
+}
+
+/* —— 清空 / 删除 —— */
+function sbRemoveMonster(m) {
+  const i = monsters.indexOf(m);
+  if (i >= 0) monsters.splice(i, 1);
+  if (m.group) { scene.remove(m.group); disposeAllyGroup(m.group); }
+}
+
+function sbRemoveAlly(a) {
+  const i = allies.indexOf(a);
+  if (i >= 0) allies.splice(i, 1);
+  if (a.group) { scene.remove(a.group); disposeAllyGroup(a.group); }
+}
+
+function sbClearUnits() {
+  for (const m of monsters.slice()) sbRemoveMonster(m);
+  for (const a of allies.slice()) sbRemoveAlly(a);
+  for (const p of pickups.slice()) {
+    scene.remove(p.group);
+    disposeAllyGroup(p.group);
+  }
+  pickups.length = 0;
+  renderAllyChips();
+  sbSyncUI();
+}
+
+/* —— 放置 —— */
+function sbPlaceAlly(key, x, z) {
+  const a = createAllyInstance(key);
+  a.slot = allies.length;
+  a.homePos = { x, z };
+  a.group = makeAllyGroup(key);
+  a.group.userData.allyRef = a;
+  allies.push(a);
+  spawnAlly(a);
+  a.invulnT = 1.2;
+  sfxPlace();
+  renderAllyChips();
+}
+
+function sbPlaceMonster(key, x, z) {
+  const solved = collideCircle(x, z, MONSTER_TYPES[key].radius || 0.42);
+  const m = spawnMonster(key, new THREE.Vector3(solved[0], 0, solved[1]));
+  if (m && m.group) m.group.userData.monsterRef = m;
+  sfxPlace();
+  return m;
+}
+
+function sfxPlace() {
+  if (SFX && typeof SFX.hit === 'function') SFX.hit();
+}
+
+function sbGroundPoint(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  sbNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  sbNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  camera.updateMatrixWorld();
+  cameraRig.updateMatrixWorld();
+  sbRay.setFromCamera(sbNdc, camera);
+  const hits = sbRay.intersectObject(Level.floorMesh, false);
+  if (!hits.length) return null;
+  return hits[0].point;
+}
+
+function sbHitEntity(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  sbNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  sbNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  camera.updateMatrixWorld();
+  cameraRig.updateMatrixWorld();
+  sbRay.setFromCamera(sbNdc, camera);
+  const objs = [];
+  for (const m of monsters) if (m.group && !m.dead) objs.push(m.group);
+  for (const a of allies) if (a.group && a.alive) objs.push(a.group);
+  const hits = sbRay.intersectObjects(objs, true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o) {
+    if (o.userData && (o.userData.monsterRef || o.userData.allyRef)) return o.userData;
+    o = o.parent;
+  }
+  return null;
+}
+
+function sbClick(clientX, clientY) {
+  if (SB.pick === 'erase') {
+    const hit = sbHitEntity(clientX, clientY);
+    if (!hit) { showToast('橡皮：没点到单位', 1100); return; }
+    if (hit.monsterRef) sbRemoveMonster(hit.monsterRef);
+    else if (hit.allyRef) sbRemoveAlly(hit.allyRef);
+    renderAllyChips();
+    sbSyncUI();
+    return;
+  }
+  if (!SB.pick) { showToast('先在面板上选一个单位，再点地面', 1500); return; }
+
+  const p = sbGroundPoint(clientX, clientY);
+  if (!p) { showToast('这里看不到地面，转一下视角再点', 1500); return; }
+  const insideMaze = p.x > 0.6 && p.x < N * CELL - 0.6 && p.z > 0.6 && p.z < N * CELL - 0.6;
+  if (!insideMaze) { showToast('点到墙外了，往走廊里放', 1400); return; }
+
+  if (SB_MONS.includes(SB.pick)) {
+    if (monsters.length >= SB_MAX_MON) { showToast('怪物上限 ' + SB_MAX_MON + ' 只', 1400); return; }
+    sbPlaceMonster(SB.pick, p.x, p.z);
+  } else {
+    if (allies.length >= SB_MAX_ALLY) { showToast('队友上限 ' + SB_MAX_ALLY + ' 台', 1400); return; }
+    sbPlaceAlly(SB.pick, p.x, p.z);
+  }
+  sbSyncUI();
+}
+
+/* —— 暂停 / 玩家进入 —— */
+function sbTogglePause() {
+  SB.running = !SB.running;
+  showToast(SB.running ? '沙盒：开始' : '沙盒：已暂停（全场冻结）', 1200);
+  sbSyncUI();
+}
+
+function sbSetPlayerIn(on) {
+  SB.playerIn = !!on;
+  if (on) {
+    const s = collideCircle(SB.target.x, SB.target.z, CFG.RADIUS);
+    player.pos.set(s[0], 0, s[1]);
+    player.vel.set(0, 0, 0);
+    player.yaw = SB.yaw;
+    player.pitch = clamp(SB.pitch, -1.2, 0.5);
+    player.hp = CFG.PLAYER_HP;
+    player.hurtT = 0;
+    updateHpUI();
+    updateAmmoUI();
+    updateEnergyUI();
+    hudEl.classList.add('on');
+    touchUIEl.classList.toggle('on', isTouch);
+    if (WeaponView.root) WeaponView.root.visible = true;
+    crosshairEl.style.opacity = '1';
+    hudEl.classList.add('sb');
+    SB.pick = null;
+    const sui = $('sandboxUI');
+    if (sui) sui.classList.add('off');
+    const pill = $('sbPill');
+    if (pill) pill.classList.add('on');
+    G.state = 'playing';
+    if (!isTouch) relock();
+    showToast(isTouch ? '已进入场景：摇杆走动、拖右侧转向、射击键开火' : '已进入场景：WASD 移动 · 点画面锁定鼠标 · Esc 释放后可点面板', 2800);
+  } else {
+    if (document.pointerLockElement) document.exitPointerLock();
+    hudEl.classList.remove('on');
+    touchUIEl.classList.remove('on');
+    scopeEl.classList.remove('on');
+    evolveHintEl.classList.remove('on');
+    if (WeaponView.root) WeaponView.root.visible = false;
+    crosshairEl.style.opacity = '0';
+    const sui = $('sandboxUI');
+    if (sui) sui.classList.remove('off');
+    const pill = $('sbPill');
+    if (pill) pill.classList.remove('on');
+    SB.target.set(player.pos.x, 1.1, player.pos.z);
+    showToast('已退出场景：现在是旁观视角', 1600);
+  }
+  sbSyncUI();
+}
+
+/* —— 旁观相机 —— */
+function sbUpdateCamera(dt) {
+  let fx = 0, fz = 0;
+  if (keys.w) fz += 1;
+  if (keys.s) fz -= 1;
+  if (keys.a) fx -= 1;
+  if (keys.d) fx += 1;
+  if (fx || fz) {
+    const sp = 8 * dt * ((keys.shift) ? 2.2 : 1);
+    const sinY = Math.sin(SB.yaw), cosY = Math.cos(SB.yaw);
+    SB.target.x += (-sinY * fz + cosY * fx) * sp;
+    SB.target.z += (-cosY * fz - sinY * fx) * sp;
+    SB.target.x = clamp(SB.target.x, 1, N * CELL - 1);
+    SB.target.z = clamp(SB.target.z, 1, N * CELL - 1);
+  }
+  const cp = Math.cos(SB.pitch);
+  const px = SB.target.x + Math.sin(SB.yaw) * cp * SB.dist;
+  const pz = SB.target.z + Math.cos(SB.yaw) * cp * SB.dist;
+  const py = SB.target.y - Math.sin(SB.pitch) * SB.dist;
+  cameraRig.position.set(px, Math.max(0.5, py), pz);
+  cameraRig.rotation.order = 'YXZ';
+  cameraRig.rotation.set(SB.pitch, SB.yaw, 0);
+  camera.fov = damp(camera.fov, 68, 5, dt);
+  camera.updateProjectionMatrix();
+}
+
+/* —— UI —— */
+function sbSyncUI() {
+  const bp = $('sbPause');
+  if (bp) bp.textContent = SB.running ? '⏸ 暂停' : '▶ 开始';
+  const bpl = $('sbPlayer');
+  if (bpl) bpl.textContent = SB.playerIn ? '👁 退出场景' : '👁 玩家进入';
+  const info = $('sbInfo');
+  if (info) {
+    let t = '怪 ' + monsters.length + ' · 队友 ' + allies.length;
+    if (SB.pick) t += ' · 正在放：' + sbUnitName(SB.pick);
+    if (!SB.running) t += ' · 已暂停';
+    info.textContent = t;
+  }
+  document.querySelectorAll('#sbUnits .sbUnit').forEach(b => {
+    b.classList.toggle('on', b.dataset.unit === SB.pick);
+  });
+}
+
+function sbBindUI() {
+  const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+
+  bind('btnSandbox', () => enterSandbox());
+  bind('sbPause', () => sbTogglePause());
+  bind('sbPlayer', () => sbSetPlayerIn(!SB.playerIn));
+  bind('sbClear', () => {
+    sbClearUnits();
+    showToast('沙盒已清空', 1200);
+  });
+  bind('sbExit', () => exitSandbox());
+  bind('sbPill', () => sbSetPlayerIn(false));
+
+  document.querySelectorAll('#sbUnits .sbUnit').forEach(b => {
+    b.addEventListener('click', () => {
+      if (SB.playerIn) { showToast('先退出场景再放置单位', 1400); return; }
+      const k = b.dataset.unit;
+      SB.pick = (SB.pick === k) ? null : k;
+      sbSyncUI();
+    });
+  });
+
+  // 旁观：拖拽转视角 / 点击放置 / 滚轮缩放
+  appEl.addEventListener('pointerdown', e => {
+    if (!SB.active || SB.playerIn) return;
+    if (e.target.closest && (e.target.closest('#sandboxUI') || e.target.closest('#touchUI') ||
+        e.target.closest('#startScreen') || e.target.closest('.screen'))) return;
+    SB.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    SB.moved = 0;
+  }, { passive: true });
+
+  appEl.addEventListener('pointermove', e => {
+    if (!SB.drag || e.pointerId !== SB.drag.id) return;
+    const dx = e.clientX - SB.drag.x, dy = e.clientY - SB.drag.y;
+    SB.moved += Math.abs(dx) + Math.abs(dy);
+    SB.drag.x = e.clientX; SB.drag.y = e.clientY;
+    SB.yaw -= dx * 0.005;
+    SB.pitch = clamp(SB.pitch - dy * 0.0042, -1.35, 0.18);
+  }, { passive: true });
+
+  const sbPointerEnd = e => {
+    if (!SB.drag || e.pointerId !== SB.drag.id) return;
+    const moved = SB.moved;
+    const x = e.clientX, y = e.clientY;
+    SB.drag = null;
+    if (moved < 10) sbClick(x, y);
+  };
+  appEl.addEventListener('pointerup', sbPointerEnd);
+  appEl.addEventListener('pointercancel', e => {
+    if (SB.drag && e.pointerId === SB.drag.id) SB.drag = null;
+  });
+
+  appEl.addEventListener('wheel', e => {
+    if (!SB.active || SB.playerIn) return;
+    e.preventDefault();
+    SB.dist = clamp(SB.dist * (1 + (e.deltaY > 0 ? 0.12 : -0.12)), 3.5, 46);
+  }, { passive: false });
+
+  // 双指捏合缩放（手机）
+  let pinch = null;
+  appEl.addEventListener('pointerdown', e => {
+    if (!SB.active || SB.playerIn) return;
+    if (e.pointerType !== 'touch') return;
+    if (!pinch) pinch = {};
+    pinch[e.pointerId] = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  appEl.addEventListener('pointermove', e => {
+    if (!pinch || !pinch[e.pointerId]) return;
+    pinch[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pinch);
+    if (ids.length !== 2) return;
+    const a = pinch[ids[0]], b = pinch[ids[1]];
+    if (!a || !b) return;
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch._d) {
+      SB.dist = clamp(SB.dist * (1 + (pinch._d - d) * 0.004), 3.5, 46);
+      SB.moved = 999; // 捏合不算点击
+    }
+    pinch._d = d;
+  }, { passive: true });
+  const pinchEnd = e => {
+    if (!pinch) return;
+    if (pinch[e.pointerId]) delete pinch[e.pointerId];
+    pinch._d = null;
+    if (!Object.keys(pinch).length) pinch = null;
+  };
+  appEl.addEventListener('pointerup', pinchEnd);
+  appEl.addEventListener('pointercancel', pinchEnd);
+}
+
+function sbTick(dt) {
+  SB.uiT -= dt;
+  if (SB.uiT <= 0) { SB.uiT = 0.25; sbSyncUI(); }
+}
+
+/* ============================================================
    22. 主循环
    ============================================================ */
 let frameCount = 0;
@@ -4889,13 +5379,19 @@ function animate() {
   if (G.state === 'playing') {
     G.time += dt;
     pathBudget = 2;
-    updatePlayer(dt);
-    updateMonsters(dt);
-    updateAllies(dt);
-    updatePickups(dt);
-    updateWaves(dt);
-    if (G.firing && player.fireCd <= 0 && !player.reloading) tryShoot();
-    updateHUD();
+    const sbFree = SB.active && !SB.playerIn;      // 沙盒旁观：自由相机
+    const simRun = !SB.active || SB.running;       // 沙盒暂停时冻结模拟
+    if (sbFree) sbUpdateCamera(dt);
+    else updatePlayer(dt);
+    if (simRun) {
+      updateMonsters(dt);
+      updateAllies(dt);
+      updatePickups(dt);
+    }
+    if (!SB.active) updateWaves(dt);
+    if (!sbFree && G.firing && player.fireCd <= 0 && !player.reloading) tryShoot();
+    if (!sbFree) updateHUD();
+    if (SB.active) sbTick(dt);
     updateLampLights(dt);
   } else if (G.state === 'menu') {
     // 菜单：缓慢环视，展示后室
@@ -4968,6 +5464,7 @@ function boot() {
     }
 
     setupTouchControls();
+    sbBindUI();
 
     if (isTouch) {
       document.body.classList.add('touch');
@@ -4984,7 +5481,9 @@ function boot() {
       ownedAllyCount, deployedCount, nextSlotCost, maxSlots,
       canEvolve, nextWeaponKey, openEvolvePanel, closeEvolvePanel, WEAPON_CHAIN,
       saveProfile, loadProfile, startGame, backToLobby, damageAlly, damagePlayer, updateAllies, updateMonsters,
-      resetAlliesForRun, spawnAlly, updateGoldUI, hasLineOfSight, collideCircle, pickAllyTarget };
+      resetAlliesForRun, spawnAlly, updateGoldUI, hasLineOfSight, collideCircle, pickAllyTarget,
+      SB, enterSandbox, exitSandbox, sbClick, sbPlaceMonster, sbPlaceAlly, sbSetPlayerIn, sbTogglePause,
+      sbClearUnits, sbUpdateCamera, sbSyncUI, sbGroundPoint, WeaponView };
 
     loadProfile();
     updateGoldUI();
