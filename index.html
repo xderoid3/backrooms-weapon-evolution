@@ -462,7 +462,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.11</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.12</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -540,7 +540,7 @@
     <h2 class="rmTitle" style="color:#c6e4ff;text-shadow:0 0 24px rgba(140,200,255,.24)">开 发 者 后 台</h2>
     <p class="rmTip">给玩家打状态：<b style="color:#ffb3b3">封号</b> / <b style="color:#a9f0c0">解封</b> /
       <b style="color:#ffd98a">人工审核</b> / <b style="color:#ffb07a">数据异常</b>。<br>
-      封号/解封会写到<b style="color:#9ce8d8">公网服务器</b>（api.restful-api.dev 上的公开名单对象，不用填地址也不用密钥），
+      封号/解封会写到<b style="color:#9ce8d8">公网服务器</b>（公共 MQTT broker.emqx.io 的留存消息，不用填地址也不用密钥），
       写完所有玩家<b>秒读</b>到。</p>
     <div class="devStats" id="devStats"></div>
     <div class="devBar">
@@ -551,11 +551,11 @@
     </div>
     <div class="cloudBox srvBox">
       <div class="cloudHead">
-        <span>🛰 服务器 · api.restful-api.dev（公网 · 免注册 · 免密钥）</span>
+        <span>🛰 服务器 · 公共 MQTT（broker.emqx.io · 免注册 · 免密钥）</span>
         <span class="cState" id="netState">未连接</span>
       </div>
       <div class="cloudRow">
-        <span class="cId">名单对象 <b id="netTopic">—</b></span>
+        <span class="cId">服务器 <b id="netTopic">—</b></span>
         <button class="pbtn b" id="btnNetTest">测试连接</button>
         <button class="pbtn" id="btnNetPull">刷新名单</button>
       </div>
@@ -642,6 +642,7 @@
 }
 </script>
 
+<script src="./vendor/mqtt.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -5466,59 +5467,126 @@ const CLOUD = {
   msg: '',
 };
 
-/* —— 公用服务器：api.restful-api.dev（公开可用 · 免注册 · 免密钥 · 公网真服务器）
-   名单就存在服务器上的一个公开对象里，所有人 GET/PATCH 同一个对象，不用填地址也不用填密钥。 —— */
+/* —— 服务器：公共 MQTT 服务器 broker.emqx.io（免注册 · 免密钥 · 公网真服务器 · 不是内网穿透）
+   封禁名单作为「留存消息（retain）」存在服务器上，谁连上都读得到；发一条就覆盖并全服生效。 —— */
 const NET = {
-  base: 'https://api.restful-api.dev/objects',
-  id: 'ff808181a2289a8e01a2b2eaac263b76',
-  name: 'bwe-bans-live',
-  state: 'idle',    // idle | ok | err
+  url: 'wss://broker.emqx.io:8084/mqtt',
+  topic: 'bwe/bans/v1/xderoid3',
+  client: null,
+  state: 'idle',   // idle | connecting | ok | err
   latency: 0,
   lastAt: 0,
   msg: '',
+  waiter: null,
+  gotOnce: false,
 };
 
-function netUrl() { return NET.base + '/' + NET.id; }
+function mqClientId() { return 'bw_' + Math.random().toString(36).slice(2, 10); }
 
-async function netFetch(path, opts, ms) {
-  const url = path ? (NET.base + path) : netUrl();
-  const ctl = new AbortController();
-  const limit = ms || 9000;
-  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, limit);
-  const t0 = (performance && performance.now) ? performance.now() : Date.now();
-  try {
-    const r = await fetch(url, Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {}));
-    NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
-    const txt = await r.text();
-    let data = null;
-    try { data = JSON.parse(txt); } catch (e) {}
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return data;
-  } catch (e) {
-    if (e && e.name === 'AbortError') throw new Error('超时（' + Math.round(limit / 1000) + ' 秒）');
-    throw e;
-  } finally { clearTimeout(timer); }
+function netBoot() {
+  if (NET.client) return NET.client;
+  if (typeof mqtt === 'undefined') { NET.state = 'err'; NET.msg = 'MQTT 库没加载'; netRender(); return null; }
+  NET.state = 'connecting';
+  netRender();
+  const c = mqtt.connect(NET.url, {
+    clientId: mqClientId(),
+    connectTimeout: 9000,
+    reconnectPeriod: 3000,
+    keepalive: 30,
+    clean: true,
+  });
+  NET.client = c;
+  c.on('connect', () => {
+    NET.state = 'ok';
+    NET.msg = '';
+    netRender();
+    c.subscribe(NET.topic, { qos: 0 });
+  });
+  c.on('message', (t, payload) => {
+    if (t !== NET.topic) return;
+    let d = null;
+    try { d = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (!d || typeof d !== 'object') return;
+    if (Number(d.updated) && CLOUD.updated && Number(d.updated) < CLOUD.updated) return;  // 迟到的旧名单别覆盖新状态
+    CLOUD.map = (d.players && typeof d.players === 'object') ? d.players : {};
+    CLOUD.updated = Number(d.updated) || Date.now();
+    CLOUD.state = 'ok';
+    CLOUD.msg = '';
+    NET.lastAt = CLOUD.updated;
+    NET.gotOnce = true;
+    NET.state = 'ok';
+    applyCloudStatus();
+    cloudRender();
+    netRender();
+    if (NET.waiter) { const w = NET.waiter; NET.waiter = null; w(true); }
+  });
+  c.on('error', e => {
+    NET.state = 'err';
+    NET.msg = String((e && e.message) || '连不上服务器');
+    netRender();
+    if (NET.waiter) { const w = NET.waiter; NET.waiter = null; w(false); }
+  });
+  c.on('close', () => {
+    if (NET.state === 'ok') { NET.state = 'idle'; netRender(); }
+  });
+  return c;
 }
 
-async function netRead() {
-  const j = await netFetch('', {}, 9000);
-  const d = (j && j.data && typeof j.data === 'object') ? j.data : {};
-  return {
-    updated: Number(d.updated) || 0,
-    players: (d.players && typeof d.players === 'object') ? d.players : {},
-  };
+function netWaitConnect(ms) {
+  return new Promise(resolve => {
+    const c = NET.client;
+    if (!c) return resolve(false);
+    if (c.connected) return resolve(true);
+    let done = false;
+    const ok = () => { if (!done) { done = true; resolve(true); } };
+    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, ms);
+    c.once('connect', () => { clearTimeout(t); ok(); });
+  });
 }
 
-/* 读：直接从服务器上的公开对象取名单 */
-async function netPull(manual) {
+function netWaitMessage(ms) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (!done) { done = true; NET.waiter = null; resolve(v); } };
+    NET.waiter = finish;
+    setTimeout(() => finish(false), ms);
+  });
+}
+
+/* 所有服务器操作排队执行：读和写同时跑会互相打断订阅，之前就这样把名单读空过 */
+let netQueue = Promise.resolve();
+function netQueued(fn) {
+  const p = netQueue.then(fn, fn);
+  netQueue = p.catch(() => {});
+  return p;
+}
+function netPull(manual) { return netQueued(() => netPullNow(manual)); }
+function netPublish(players) { return netQueued(() => netPublishNow(players)); }
+
+/* 重新订阅一次，服务器会把留存消息推过来（留存消息 = 服务器上存的那一份名单） */
+async function netReadRetained(ms) {
+  const c = NET.client;
+  if (!c) return false;
+  await new Promise(r => { try { c.unsubscribe(NET.topic, () => r()); } catch (e) { r(); } });
+  const wait = netWaitMessage(ms || 2800);
+  c.subscribe(NET.topic, { qos: 0 });
+  return await wait;
+}
+
+/* 读：重新订阅一次，服务器会把留存名单推给我们就（留存消息 = 服务器上存的那一份） */
+async function netPullNow(manual) {
   CLOUD.state = 'loading';
   cloudRender();
   netRender();
+  const t0 = (performance && performance.now) ? performance.now() : Date.now();
   try {
-    const d = await netRead();
-    CLOUD.map = d.players;
-    CLOUD.updated = d.updated;
-    NET.lastAt = d.updated;
+    const c = netBoot();
+    if (!c) throw new Error('MQTT 库没加载');
+    const conn = await netWaitConnect(9000);
+    if (!conn) throw new Error('连不上 ' + NET.url);
+    const got = await netReadRetained(2800);
+    NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
+    if (!got && !Object.keys(CLOUD.map).length) { CLOUD.updated = 0; NET.lastAt = 0; }
     CLOUD.state = 'ok';
     CLOUD.msg = '';
     NET.state = 'ok';
@@ -5529,7 +5597,7 @@ async function netPull(manual) {
     CLOUD.msg = (e && e.message) || '连不上服务器';
     NET.state = 'err';
     NET.msg = CLOUD.msg;
-    try { await cloudPullFile(false); } catch (e2) {}   // 服务器挂了就退回仓库文件，保证离线也有名单
+    try { await cloudPullFile(false); } catch (e2) {}
   }
   cloudRender();
   netRender();
@@ -5541,54 +5609,58 @@ async function netPull(manual) {
   return CLOUD.state === 'ok';
 }
 
-/* 写：把整份名单 PATCH 到服务器上的公开对象，再回读确认（免密钥） */
-async function netPublish(players) {
+/* 写：把整份名单作为留存消息发到服务器，再等它回推确认（免密钥） */
+async function netPublishNow(players) {
   const data = { updated: Date.now(), players: players || {} };
-  const body = JSON.stringify({ name: NET.name, data });
-  await netFetch('', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body,
-  }, 12000);
+  const body = JSON.stringify(data);
+  const c = netBoot();
+  if (!c) throw new Error('MQTT 库没加载');
+  const conn = await netWaitConnect(9000);
+  if (!conn) throw new Error('连不上 ' + NET.url);
 
-  let d = null;
-  for (let i = 0; i < 3; i++) {
-    if (i) await new Promise(r => setTimeout(r, 300 + i * 250));
-    try { d = await netRead(); } catch (e) { d = null; }
-    if (d && d.updated === data.updated) break;
-  }
-  if (!d || d.updated !== data.updated) throw new Error('写入后回读不一致（服务器可能刚被重置）');
+  const t0 = (performance && performance.now) ? performance.now() : Date.now();
+  await new Promise((resolve, reject) => {
+    c.publish(NET.topic, body, { qos: 0, retain: true }, err => err ? reject(err) : resolve());
+  });
 
-  CLOUD.map = d.players;
-  CLOUD.updated = d.updated;
+  /* 发完重新订阅一次，把服务器上那份读回来核对（公共 broker 不一定把消息回推给发布者） */
+  let got = await netReadRetained(3200);
+  if (!got || CLOUD.updated !== data.updated) got = await netReadRetained(2600);
+  if (!got) throw new Error('发出去了但读不回来，稍后重试');
+  if (CLOUD.updated !== data.updated) throw new Error('服务器上的名单没更新成功，重试一下');
+  NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
+
+  CLOUD.map = data.players;
+  CLOUD.updated = data.updated;
   CLOUD.state = 'ok';
   CLOUD.msg = '';
   NET.state = 'ok';
   NET.msg = '';
-  NET.lastAt = d.updated;
+  NET.lastAt = data.updated;
   return data;
 }
 
-function netKeepAlive() { /* 服务器对象长期保存，不需要续命 */ }
+function netKeepAlive() { /* 留存消息存在服务器上，不用续命 */ }
 
 function netRender() {
   const st = $('netState');
   if (st) {
     const label = NET.state === 'ok' ? '在线 · ' + NET.latency + 'ms'
+      : NET.state === 'connecting' ? '连接中…'
       : NET.state === 'err' ? '连不上'
       : '未连接';
     st.textContent = label;
     st.className = 'cState' + (NET.state === 'ok' ? ' ok' : NET.state === 'err' ? ' err' : '');
   }
   const tp = $('netTopic');
-  if (tp) tp.textContent = NET.name + ' @ restful-api.dev';
+  if (tp) tp.textContent = 'broker.emqx.io';
   const hint = $('netHint');
   if (hint) {
     const n = Object.keys(CLOUD.map).length;
     const when = NET.lastAt ? new Date(NET.lastAt).toLocaleString('zh-CN', { hour12: false }) : '—';
     hint.innerHTML = NET.state === 'err'
       ? ('⚠ 服务器暂时连不上（' + NET.msg + '），已退回仓库文件通道，照常能玩')
-      : ('服务器：<b>api.restful-api.dev</b>（公网 · 免注册 · 免密钥）<br>名单 <b>' + n +
+      : ('服务器：<b>broker.emqx.io</b>（公共 MQTT · 免注册 · 免密钥 · 留存消息）<br>名单 <b>' + n +
          '</b> 条 · 最后更新 <b>' + when + '</b> · 封号/解封 <b>秒生效</b>');
   }
   const head = $('cloudHeadTxt');
@@ -6384,7 +6456,7 @@ function boot() {
       redeemCode, findRedeemCode, REDEEM_CODES, openRedeem, closeRedeem, submitRedeem, HIDDEN_CODE_SIG,
       openDev, closeDev, devRender, rosterAll, setPlayerStatus, addRosterPlayer, removeRosterPlayer, syncBanNote, syncDevEntry,
       CLOUD, cloudPull, cloudSetStatus, cloudRender, cloudCopyJson, myPlayerId, applyCloudStatus, ghGetFile, ghPutFile, cloudSetToken,
-      NET, netPull, netPublish, netRender, netFetch, netKeepAlive };
+      NET, netPull, netPublish, netRender, netBoot, netKeepAlive };
 
     loadProfile();
     updateGoldUI();
