@@ -224,9 +224,13 @@
   .shopRow .buy{flex:0 0 auto;padding:8px 13px;font-size:11px;letter-spacing:.1em;color:#08110f;font-weight:700;
     background:linear-gradient(180deg,#8ff0e2,#3fb3a6);border:none;border-radius:2px;cursor:pointer;font-family:inherit}
   .shopRow .buy:disabled{background:rgba(90,110,110,.26);color:#7d8f8d;cursor:not-allowed}
+  .shopRow .rowBtns{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+  .shopRow .buy.min{padding:6px 10px;font-size:10px;background:transparent;
+    border:1px solid rgba(150,170,180,.35);color:#9fb0bd}
+  .shopRow .buy.min:disabled{opacity:.4;cursor:not-allowed}
   .shopRow .buy.on{background:rgba(84,230,214,.10);border:1px solid rgba(120,230,214,.55);color:#8ff0e2}
-  .shopRow .buy.on.standby{background:transparent;border-style:dashed;border-color:rgba(150,170,180,.45);color:#9fb0bd}
-  .shopRow.standby .ico{filter:grayscale(.7) brightness(.7)}
+  .shopRow .qty{font-style:normal;font-size:10px;color:#6f8f9a;margin-left:6px;letter-spacing:.04em}
+  .shopRow .qty b{color:#a8e8dc}
   .shopRow.blue{border-color:rgba(120,170,230,.22);background:rgba(10,18,30,.5)}
   .shopRow.blue .ico{background:radial-gradient(circle at 35% 30%,#b8ddff,#1b3a55 72%);
     box-shadow:0 0 12px rgba(110,180,255,.35)}
@@ -317,7 +321,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.3</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.4</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -339,18 +343,24 @@
       <div class="shopRow" id="row_robot">
         <div class="ico"></div>
         <div class="info">
-          <div class="nm">001 低级机器人</div>
+          <div class="nm">001 低级机器人<em class="qty" id="qty_robot">上阵 0 · 拥有 0</em></div>
           <div class="ds">血量 <b style="color:#8ff0e2">75</b> · 3 级自动手枪 1.5 发 / 0.5 秒 · 每发 20 伤害<br>换弹 0.75 秒 · 阵亡后 <b style="color:#8ff0e2">60 秒</b>复活</div>
         </div>
-        <button class="buy" id="buy_robot">10 金币</button>
+        <div class="rowBtns">
+          <button class="buy" id="buy_robot">10 金币</button>
+          <button class="buy min" id="pull_robot">撤 1</button>
+        </div>
       </div>
       <div class="shopRow blue" id="row_robot2">
         <div class="ico"></div>
         <div class="info">
-          <div class="nm">002 号低级队友</div>
+          <div class="nm">002 号低级队友<em class="qty" id="qty_robot2">上阵 0 · 拥有 0</em></div>
           <div class="ds">血量 <b style="color:#a9dcff">120</b> · 默认狙击枪 50 伤害 · 每 <b style="color:#a9dcff">60 秒</b>回 5 血<br>阵亡后 60 秒复活 · 怪物会追着它打</div>
         </div>
-        <button class="buy" id="buy_robot2">30 金币</button>
+        <div class="rowBtns">
+          <button class="buy" id="buy_robot2">30 金币</button>
+          <button class="buy min" id="pull_robot2">撤 1</button>
+        </div>
       </div>
       <div class="slotRow">
         <div class="slotTxt">装备位 <b id="slotInfo">0 / 1</b> · 每次扩容 +1 个位置<br>第一次 <b>5 钻石</b>，之后每次 +50 钻石</div>
@@ -3417,23 +3427,28 @@ const ALLY_DEFS = {
 
 const profile = {
   gold: 0, diamonds: 0, killsToDia: 0, totalGold: 0,
-  allies: { robot: false, robot2: false },      // 已购买
-  deployed: { robot: false, robot2: false },    // 已上阵（占用装备位）
+  allies: { robot: 0, robot2: 0 },      // 已购买数量（同类可重复购买，可叠加）
+  deployed: { robot: 0, robot2: 0 },    // 当前上阵数量（占用装备位）
   slotsBought: 0,
 };
 
+function toCount(v) { return Math.max(0, Math.floor(Number(v) || 0)); }
+
 function maxSlots() { return 1 + (profile.slotsBought | 0); }
 function nextSlotCost() { return 5 + (profile.slotsBought | 0) * 50; }
-function ownedAllyCount() {
+function ownedAllyCount(key) {
+  if (key) return profile.allies[key] | 0;
   let n = 0;
-  for (const k in profile.allies) if (profile.allies[k]) n++;
+  for (const k in profile.allies) n += profile.allies[k] | 0;
   return n;
 }
-function deployedCount() {
+function deployedCount(key) {
+  if (key) return Math.min(profile.deployed[key] | 0, profile.allies[key] | 0);
   let n = 0;
-  for (const k in profile.deployed) if (profile.allies[k] && profile.deployed[k]) n++;
+  for (const k in profile.allies) n += Math.min(profile.deployed[k] | 0, profile.allies[k] | 0);
   return n;
 }
+function hasFreeSlot() { return deployedCount() < maxSlots(); }
 
 function loadProfile() {
   try {
@@ -3446,14 +3461,17 @@ function loadProfile() {
     profile.totalGold = Math.max(0, Math.floor(d.totalGold || 0));
     profile.slotsBought = Math.max(0, Math.floor(d.slotsBought || 0));
     if (d.allies && typeof d.allies === 'object') {
-      for (const k in profile.allies) profile.allies[k] = !!d.allies[k];
+      for (const k in profile.allies) profile.allies[k] = toCount(d.allies[k]);
     }
-    // 上阵表：老存档没有这个字段时，默认已买的都在阵上（超出的按顺序截断）
+    // 上阵数量：老存档（true/false）自动转成 1/0，超装备位的按顺序截断
     const dep = (d.deployed && typeof d.deployed === 'object') ? d.deployed : null;
-    let fit = 0;
+    let cap = maxSlots();
     for (const k in profile.allies) {
-      if (!profile.allies[k]) { profile.deployed[k] = false; continue; }
-      profile.deployed[k] = dep ? !!dep[k] : (fit++ < maxSlots());
+      const own = profile.allies[k] | 0;
+      let want = dep ? toCount(dep[k]) : own;
+      want = Math.min(want, own, cap);
+      profile.deployed[k] = want;
+      cap -= want;
     }
   } catch (e) { /* 存档坏了当新号 */ }
 }
@@ -3501,22 +3519,25 @@ function refreshShopUI() {
   for (const key in ALLY_DEFS) {
     const def = ALLY_DEFS[key];
     const btn = $('buy_' + key);
-    const row = $('row_' + key);
+    const pull = $('pull_' + key);
+    const qty = $('qty_' + key);
     if (!btn) continue;
-    const owned = profile.allies[key];
-    const on = owned && profile.deployed[key];
-    btn.classList.toggle('on', !!owned);
-    btn.classList.toggle('standby', !!owned && !on);
-    if (row) row.classList.toggle('standby', !!owned && !on);
-    if (!owned) {
+    const own = profile.allies[key] | 0;
+    const on = Math.min(profile.deployed[key] | 0, own);
+    const idle = own - on;
+    if (qty) qty.innerHTML = '上阵 <b>' + on + '</b> · 拥有 ' + own;
+    // 主按钮：有闲置的（撤下来的）就免费上阵，否则再买一个
+    btn.classList.toggle('on', idle > 0);
+    if (idle > 0) {
+      btn.disabled = full;
+      btn.textContent = full ? '上阵(位满)' : '上阵 +1';
+    } else {
       btn.disabled = full || profile.gold < def.costGold;
       btn.textContent = full ? '装备位已满' : def.costGold + ' 金币';
-    } else if (on) {
-      btn.disabled = false;
-      btn.textContent = '下阵';
-    } else {
-      btn.disabled = full;
-      btn.textContent = full ? '上阵(位满)' : '上阵';
+    }
+    if (pull) {
+      pull.disabled = on <= 0;
+      pull.textContent = on > 0 ? '撤 1（' + on + '）' : '撤 1';
     }
   }
   const slotBtn = $('buySlot');
@@ -3534,30 +3555,35 @@ function refreshShopUI() {
   const sd = $('shopDiamond'); if (sd) sd.textContent = String(profile.diamonds);
 }
 
+// 买一个：同类可以无限买，但每个都要占一个装备位（买了就直接上场）
 function buyAlly(key) {
   const def = ALLY_DEFS[key];
-  if (!def || profile.allies[key]) return false;          // 同类不能重复
-  if (deployedCount() >= maxSlots()) return false;        // 没空装备位
+  if (!def) return false;
+  if (!hasFreeSlot()) return false;                       // 装备位满了，先扩容或撤人
   if (profile.gold < def.costGold) return false;
   profile.gold -= def.costGold;
-  profile.allies[key] = true;
-  profile.deployed[key] = true;
+  profile.allies[key] = (profile.allies[key] | 0) + 1;
+  profile.deployed[key] = (profile.deployed[key] | 0) + 1;
   saveProfile();
   refreshShopUI();
   return true;
 }
 
-// 上阵 / 下阵切换：下阵腾出装备位，上阵要占位
-function toggleDeploy(key) {
-  if (!profile.allies[key]) return false;
-  if (profile.deployed[key]) {
-    profile.deployed[key] = false;
-    saveProfile();
-    refreshShopUI();
-    return true;
-  }
-  if (deployedCount() >= maxSlots()) return false;
-  profile.deployed[key] = true;
+// 撤下一个（拥有数量保留，有空位时可以免费再上阵）
+function recallOne(key) {
+  if ((profile.deployed[key] | 0) <= 0) return false;
+  profile.deployed[key]--;
+  saveProfile();
+  refreshShopUI();
+  return true;
+}
+
+// 把已拥有但没上阵的放回场上 +1（要占空装备位）
+function deployOne(key) {
+  const own = profile.allies[key] | 0;
+  if ((profile.deployed[key] | 0) >= own) return false;
+  if (!hasFreeSlot()) return false;
+  profile.deployed[key]++;
   saveProfile();
   refreshShopUI();
   return true;
@@ -3575,7 +3601,6 @@ function buySlot() {
 
 /* —— 队友实例 —— */
 const allies = [];
-const allyModelCache = {};
 
 function createAllyInstance(key) {
   const def = ALLY_DEFS[key];
@@ -3826,13 +3851,22 @@ function buildAllyModel(def) {
   return grp;
 }
 
-function getAllyModel(key) {
-  if (!allyModelCache[key]) {
-    const g = buildAllyModel(ALLY_DEFS[key]);
-    scene.add(g);
-    allyModelCache[key] = g;
-  }
-  return allyModelCache[key];
+// 每个队友实例一套独立模型（同类可以上场多个，位置不同不能共用）
+function makeAllyGroup(key) {
+  const g = buildAllyModel(ALLY_DEFS[key]);
+  scene.add(g);
+  return g;
+}
+
+function disposeAllyGroup(g) {
+  if (!g) return;
+  g.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
+      else o.material.dispose();
+    }
+  });
 }
 
 function allySpawnPoint(a) {
@@ -3847,7 +3881,7 @@ function allySpawnPoint(a) {
 
 function spawnAlly(a) {
   const def = a.def;
-  if (!a.group) a.group = getAllyModel(a.key);
+  if (!a.group) a.group = makeAllyGroup(a.key);
   allySpawnPoint(a);
   a.yaw = player.yaw;
   a.maxHp = def.hp;
@@ -3867,24 +3901,28 @@ function spawnAlly(a) {
   renderAllyChips();
 }
 
-/* 开局按“拥有 + 装备位上限”部署 */
+/* 开局按“每个型号的上阵数量”部署，总数受装备位限制 */
 function resetAlliesForRun() {
-  for (const k in allyModelCache) allyModelCache[k].visible = false;
+  for (const a of allies) {
+    if (a.group) { scene.remove(a.group); disposeAllyGroup(a.group); }
+  }
   allies.length = 0;
-  const keys = Object.keys(ALLY_DEFS).filter(k => profile.allies[k] && profile.deployed[k]).slice(0, maxSlots());
-  keys.forEach((k, i) => {
-    const a = createAllyInstance(k);
-    a.slot = i;
-    a.group = getAllyModel(k);
-    allies.push(a);
-  });
+  let slot = 0;
+  for (const key of Object.keys(ALLY_DEFS)) {
+    const n = Math.min(profile.deployed[key] | 0, profile.allies[key] | 0);
+    for (let i = 0; i < n; i++) {
+      const a = createAllyInstance(key);
+      a.slot = slot++;
+      a.group = makeAllyGroup(key);
+      allies.push(a);
+    }
+  }
   for (const a of allies) spawnAlly(a);
   renderAllyChips();
 }
 
 function hideAllies() {
   for (const a of allies) { a.alive = false; if (a.group) a.group.visible = false; }
-  for (const k in allyModelCache) allyModelCache[k].visible = false;
 }
 
 /* —— 队友 HUD —— */
@@ -3894,10 +3932,14 @@ function renderAllyChips() {
   box.innerHTML = '';
   if (!allies.length) { box.style.display = 'none'; return; }
   box.style.display = '';
+  const counts = {}, seen = {};
+  for (const a of allies) counts[a.key] = (counts[a.key] || 0) + 1;
   for (const a of allies) {
+    seen[a.key] = (seen[a.key] || 0) + 1;
+    const label = counts[a.key] > 1 ? a.tag + '·' + seen[a.key] : a.tag;
     const el = document.createElement('div');
     el.className = 'aChip';
-    el.innerHTML = '<i>' + a.tag + '</i><b></b>';
+    el.innerHTML = '<i>' + label + '</i><b></b>';
     box.appendChild(el);
     a.hudEl = el;
     a.hudVal = el.querySelector('b');
@@ -4772,11 +4814,15 @@ $('btnStart').addEventListener('click', startGame);
 $('btnRestart').addEventListener('click', startGame);
 $('btnLobby')?.addEventListener('click', backToLobby);
 function onAllyBtn(key) {
-  if (profile.allies[key]) { if (toggleDeploy(key)) SFX.pickup(); }
+  const own = profile.allies[key] | 0;
+  const on = Math.min(profile.deployed[key] | 0, own);
+  if (own - on > 0) { if (deployOne(key)) SFX.pickup(); }
   else if (buyAlly(key)) SFX.pickup();
 }
 $('buy_robot')?.addEventListener('click', () => onAllyBtn('robot'));
 $('buy_robot2')?.addEventListener('click', () => onAllyBtn('robot2'));
+$('pull_robot')?.addEventListener('click', () => { if (recallOne('robot')) SFX.pickup(); });
+$('pull_robot2')?.addEventListener('click', () => { if (recallOne('robot2')) SFX.pickup(); });
 $('buySlot')?.addEventListener('click', () => { if (buySlot()) SFX.pickup(); });
 $('btnEvoYes').addEventListener('click', doEvolve);
 $('btnEvoNo').addEventListener('click', closeEvolvePanel);
@@ -4924,7 +4970,7 @@ function boot() {
 
     // 调试钩子（便于自动化验证与后续排查）
     window.__DBG = { G, player, monsters, Level, CFG, WEAPONS, spawnMonster, killMonster, damageMonster, tryShoot, startReload, doEvolve, scene, camera, THREE,
-      allies, profile, ALLY_DEFS, addGold, addKillProgress, buyAlly, buySlot, toggleDeploy,
+      allies, profile, ALLY_DEFS, addGold, addKillProgress, buyAlly, buySlot, recallOne, deployOne,
       ownedAllyCount, deployedCount, nextSlotCost, maxSlots,
       canEvolve, nextWeaponKey, openEvolvePanel, closeEvolvePanel, WEAPON_CHAIN,
       saveProfile, loadProfile, startGame, backToLobby, damageAlly, damagePlayer, updateAllies, updateMonsters,
