@@ -198,6 +198,7 @@
   }
 
   /* ===== 队友商店 ===== */
+  #verTag{color:#5b8f88;letter-spacing:.16em}
   .chip.gold b{color:#ffd875}
   .chip.dia b{color:#a9dcff}
   #allyChips{position:absolute;top:calc(42px + env(safe-area-inset-top));left:0;right:0;
@@ -316,15 +317,15 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY</div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.3</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
     <div class="ruleGrid">
       <div>开局 <b>M1911 手枪</b>，单发伤害 <b>42</b></div>
       <div>击杀任意实体 <b>+20 能量</b></div>
-      <div>攒满 <b>100 能量</b> 可进化 <b>AWM 狙击枪</b>（伤害 50）</div>
-      <div>是否进化由你决定，也可以一直用手枪</div>
+      <div>攒满 <b>100 能量</b> 可进化：<b>手枪 ➜ AWM 狙击枪 ➜ 3级自动手枪</b></div>
+      <div>三级枪械，每次进化花 100 能量，也可以一直不进化</div>
       <div><b>细菌 Bacteria</b>：150 血 / 50 伤害，跑得比你快</div>
       <div>血量默认 <b>100</b>，被咬两口就没了</div>
       <div>边跑边打，别站在原地对枪</div>
@@ -365,22 +366,22 @@
   <div class="screen hide" id="evolvePanel">
     <div class="kicker" style="color:#4f9c93">WEAPON EVOLUTION</div>
     <h2>枪 械 进 化</h2>
-    <p class="sub" style="color:#79a9a3">能量已经足够。进化不可逆，但你可以选择继续用手枪。</p>
+    <p class="sub" style="color:#79a9a3" id="evoSub">能量已经足够。进化不可逆，但你可以选择继续用现在的枪。</p>
     <div class="evoCards">
       <div class="evoCard now">
-        <div class="lv">LV.1 · 当前</div>
-        <div class="nm">M1911 手枪</div>
-        <div class="dmg" style="color:#c9b787">42</div>
+        <div class="lv" id="evoNowLv">LV.1 · 当前</div>
+        <div class="nm" id="evoNowNm">M1911 手枪</div>
+        <div class="dmg" style="color:#c9b787" id="evoNowDmg">42</div>
         <div class="dl">单发伤害</div>
-        <div class="sp">射速快 · 12 发弹匣<br>近距离连续输出</div>
+        <div class="sp" id="evoNowSp">射速快 · 12 发弹匣<br>近距离连续输出</div>
       </div>
       <div class="arrowEvo">➜</div>
       <div class="evoCard next">
-        <div class="lv">LV.2 · 进化</div>
-        <div class="nm">AWM 狙击枪</div>
-        <div class="dmg">50</div>
+        <div class="lv" id="evoNextLv">LV.2 · 进化</div>
+        <div class="nm" id="evoNextNm">AWM 狙击枪</div>
+        <div class="dmg" id="evoNextDmg">50</div>
         <div class="dl">单发伤害</div>
-        <div class="sp">栓动射击 · 5 发弹匣<br>可开镜远距离点杀</div>
+        <div class="sp" id="evoNextSp">栓动射击 · 5 发弹匣<br>可开镜远距离点杀</div>
       </div>
     </div>
     <div class="costTag">消耗 <b>100 能量</b></div>
@@ -448,6 +449,19 @@ const WEAPONS = {
     key: 'sniper', name: 'AWM 狙击枪', dmg: 50, cd: 1.05, mag: 5,
     reload: 2.3, spread: 0.075, adsSpread: 0.0, bloom: 0.03, recoil: 2.6,
   },
+  // 第三级：狙击枪之后的 3 级自动手枪（0.5 秒 1.5 发 · 每发 20 · 换弹 0.75 秒）
+  auto3: {
+    key: 'auto3', name: '3级自动手枪', dmg: 20, cd: 0.5 / 1.5, mag: 12,
+    reload: 0.75, spread: 0.024, adsSpread: 0.008, bloom: 0.004, recoil: 0.8,
+  },
+};
+
+// 玩家枪械进化链：手枪 → 狙击枪 → 3级自动手枪
+const WEAPON_CHAIN = ['pistol', 'sniper', 'auto3'];
+const WEAPON_CARD = {
+  pistol: { lv: 1, sp: '射速快 · 12 发弹匣<br>近距离连续输出' },
+  sniper: { lv: 2, sp: '栓动射击 · 5 发弹匣<br>可开镜远距离点杀' },
+  auto3: { lv: 3, sp: '全自动 · 0.5 秒 1.5 发<br>12 发弹匣 · 换弹 0.75 秒' },
 };
 
 // 后室实体：数值按用户规则，细菌固定 150 血 / 50 伤害
@@ -832,6 +846,10 @@ const SFX = {
       this.tone(72, 0.3, 'sawtooth', 0.26, 34);
       this.noise(0.08, 'highpass', 3200, 0.6, 0.16);
       this.tone(1800, 0.05, 'square', 0.05, 600, 0.02);
+    } else if (kind === 'auto3') {
+      this.noise(0.07, 'bandpass', 2450, 0.9, 0.33, 620);
+      this.tone(150, 0.075, 'square', 0.16, 72);
+      this.noise(0.04, 'highpass', 4600, 0.5, 0.1);
     } else {
       this.noise(0.1, 'bandpass', 2100, 0.9, 0.42, 500);
       this.tone(128, 0.11, 'square', 0.22, 52);
@@ -1389,6 +1407,98 @@ function buildPistol() {
   }
 
   gun.scale.setScalar(0.96);
+  return gun;
+}
+
+function buildAutoPistol() {
+  // 三级：3 级自动手枪（补偿器 + 红点 + 加长弹匣 + 骨架折叠托）
+  const M = buildGunMaterials();
+  const gun = new THREE.Group();
+
+  // 套筒（比手枪更长更厚）
+  const slide = new THREE.Mesh(extrudeProfile([
+    [0.108, 0.0345], [0.108, 0.0010], [0.092, -0.0045], [-0.070, -0.0045],
+    [-0.078, -0.0125], [-0.150, -0.0085], [-0.156, 0.0300], [-0.140, 0.0412],
+    [-0.040, 0.0434], [0.070, 0.0410],
+  ], 0.0330, 0.0045), M.body);
+  gun.add(slide);
+
+  // 枪管 + 补偿器
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, 0.078, 16), M.accent);
+  barrel.rotation.z = Math.PI / 2;
+  barrel.position.set(0.140, 0.0180, 0);
+  gun.add(barrel);
+
+  const comp = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.030, 0.030), M.bodyDark);
+  comp.position.set(0.186, 0.0180, 0);
+  gun.add(comp);
+  for (let i = 0; i < 3; i++) {
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.026, 0.033), M.body);
+    slot.position.set(0.172 + i * 0.014, 0.0195, 0);
+    gun.add(slot);
+  }
+
+  // 握把
+  const grip = new THREE.Mesh(extrudeProfile([
+    [-0.062, 0.0040], [-0.110, 0.0040], [-0.162, -0.0900], [-0.086, -0.1060], [-0.056, -0.0120],
+  ], 0.0300, 0.0040), M.grip);
+  gun.add(grip);
+
+  // 加长弹匣
+  const mag = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.112, 0.024), M.bodyDark);
+  mag.position.set(-0.148, -0.104, 0);
+  mag.rotation.z = 0.19;
+  gun.add(mag);
+  const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.012, 0.030), M.accent);
+  magBase.position.set(-0.166, -0.158, 0);
+  magBase.rotation.z = 0.19;
+  gun.add(magBase);
+
+  // 红点瞄具
+  const sightBase = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.010, 0.026), M.bodyDark);
+  sightBase.position.set(-0.014, 0.0490, 0);
+  gun.add(sightBase);
+  const sightBody = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.030, 0.030), M.bodyDark);
+  sightBody.position.set(-0.008, 0.0640, 0);
+  gun.add(sightBody);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.0115, 16), M.glass);
+  lens.position.set(0.0095, 0.0640, 0);
+  lens.rotation.y = Math.PI / 2;
+  gun.add(lens);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0026, 8, 6), M.accent);
+  dot.position.set(0.0102, 0.0640, 0);
+  gun.add(dot);
+
+  // 骨架折叠托
+  for (const side of [-1, 1]) {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.118, 8), M.bodyDark);
+    rod.rotation.z = Math.PI / 2 - 0.05;
+    rod.position.set(-0.208, -0.002, side * 0.019);
+    gun.add(rod);
+  }
+  const butt = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.052, 0.056), M.grip);
+  butt.position.set(-0.264, -0.008, 0);
+  gun.add(butt);
+
+  // 扳机护圈 + 扳机
+  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.0205, 0.0040, 8, 18, Math.PI * 1.35), M.bodyDark);
+  guard.position.set(-0.074, -0.020, 0);
+  guard.rotation.z = -0.35;
+  gun.add(guard);
+  const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.020, 0.0068), M.accent);
+  trigger.position.set(-0.074, -0.018, 0);
+  trigger.rotation.z = 0.12;
+  gun.add(trigger);
+
+  // 套筒防滑纹
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.026, 0.0035), M.bodyDark);
+      rib.position.set(-0.104 + i * 0.013, 0.012, side * 0.0172);
+      gun.add(rib);
+    }
+  }
+
   return gun;
 }
 
@@ -2328,14 +2438,17 @@ const WeaponView = {
   bases: {
     pistol: new THREE.Vector3(0.245, -0.205, -0.50),
     sniper: new THREE.Vector3(0.235, -0.205, -0.66),
+    auto3: new THREE.Vector3(0.285, -0.222, -0.60),
   },
   basesOrigin: {
     pistol: new THREE.Vector3(0.245, -0.205, -0.50),
     sniper: new THREE.Vector3(0.235, -0.205, -0.66),
+    auto3: new THREE.Vector3(0.285, -0.222, -0.60),
   },
   adsBases: {
     pistol: new THREE.Vector3(0.0, -0.125, -0.34),
     sniper: new THREE.Vector3(0.0, -0.12, -0.5),
+    auto3: new THREE.Vector3(0.0, -0.148, -0.54),
   },
   adsBase: new THREE.Vector3(0.0, -0.128, -0.30),
   installed: false,
@@ -2358,6 +2471,12 @@ function initWeaponView() {
   sniper.visible = false;
   root.add(sniper);
   WeaponView.models.sniper = sniper;
+
+  const auto3 = buildAutoPistol();
+  auto3.rotation.y = Math.PI / 2;
+  auto3.visible = false;
+  root.add(auto3);
+  WeaponView.models.auto3 = auto3;
 
   // 枪口火焰 sprite
   const flashMat = new THREE.SpriteMaterial({
@@ -2416,9 +2535,8 @@ function setWeaponModel(key) {
   }
   const model = WeaponView.models[key];
   if (model) {
-    WeaponView.muzzleLocal = key === 'pistol'
-      ? new THREE.Vector3(0, 0.0145, -0.105)
-      : new THREE.Vector3(0, 0.005, -0.30);
+    const mz = { pistol: [0, 0.0145, -0.105], sniper: [0, 0.005, -0.30], auto3: [0, 0.018, -0.215] }[key] || [0, 0.01, -0.2];
+    WeaponView.muzzleLocal = new THREE.Vector3(mz[0], mz[1], mz[2]);
   }
 }
 
@@ -2932,7 +3050,7 @@ function killMonster(m) {
   // 杏仁水掉落
   if (Math.random() < 0.22) spawnPickup(m.pos.clone());
 
-  if (player.energy >= CFG.EVOLVE_COST && player.weapon === 'pistol') {
+  if (canEvolve()) {
     showToast('能量已满 · 按 Q 进化枪械', 2200);
   }
 }
@@ -4106,7 +4224,7 @@ function updateEnergyUI() {
   const r = clamp(player.energy / maxShow, 0, 1);
   enFillEl.style.width = (r * 100) + '%';
   enTxtEl.textContent = `${player.energy} / ${CFG.EVOLVE_COST}`;
-  const full = player.energy >= CFG.EVOLVE_COST && player.weapon === 'pistol';
+  const full = canEvolve();
   enWrapEl.classList.toggle('energized', full);
   evolveHintEl.classList.toggle('on', full && G.state === 'playing');
   const evoBtn = $('btnEvo');
@@ -4120,7 +4238,7 @@ function updateHUD() {
   if (hudCache.left !== left) { chipLeftEl.textContent = left; hudCache.left = left; }
   if (hudCache.kill !== G.kills) { chipKillEl.textContent = G.kills; hudCache.kill = G.kills; }
 
-  const full = player.energy >= CFG.EVOLVE_COST && player.weapon === 'pistol';
+  const full = canEvolve();
   evolveHintEl.classList.toggle('on', full && G.state === 'playing');
   scopeEl.classList.toggle('on', player.ads && player.weapon === 'sniper');
   crosshairEl.style.opacity = (player.ads && player.weapon === 'sniper') ? '0' : '1';
@@ -4212,12 +4330,41 @@ function updateWaves(dt) {
 /* ============================================================
    18. 进化
    ============================================================ */
+function nextWeaponKey() {
+  const i = WEAPON_CHAIN.indexOf(player.weapon);
+  return (i >= 0 && i < WEAPON_CHAIN.length - 1) ? WEAPON_CHAIN[i + 1] : null;
+}
+
 function canEvolve() {
-  return player.weapon === 'pistol' && player.energy >= CFG.EVOLVE_COST;
+  return !!nextWeaponKey() && player.energy >= CFG.EVOLVE_COST;
+}
+
+function fillEvolvePanel() {
+  const cur = player.weapon, nk = nextWeaponKey();
+  if (!nk) return;
+  const cw = WEAPONS[cur], nw = WEAPONS[nk];
+  const cc = WEAPON_CARD[cur] || { lv: WEAPON_CHAIN.indexOf(cur) + 1, sp: '' };
+  const nc = WEAPON_CARD[nk] || { lv: WEAPON_CHAIN.indexOf(nk) + 1, sp: '' };
+  const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+  const setHtml = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  set('evoNowLv', 'LV.' + cc.lv + ' · 当前');
+  set('evoNowNm', cw.name);
+  set('evoNowDmg', String(cw.dmg));
+  setHtml('evoNowSp', cc.sp);
+  set('evoNextLv', 'LV.' + nc.lv + ' · 进化');
+  set('evoNextNm', nw.name);
+  set('evoNextDmg', String(nw.dmg));
+  setHtml('evoNextSp', nc.sp);
+  const last = WEAPON_CHAIN.indexOf(nk) === WEAPON_CHAIN.length - 1;
+  const sub = $('evoSub');
+  if (sub) sub.textContent = last
+    ? '能量已经足够。这是最后一阶进化，进化不可逆，也可以继续用现在的枪。'
+    : '能量已经足够。进化不可逆，但你可以选择继续用现在的枪。';
 }
 
 function openEvolvePanel() {
   if (G.state !== 'playing' || !canEvolve()) return;
+  fillEvolvePanel();
   G.state = 'evolve';
   G.firing = false;
   evolvePanelEl.classList.remove('hide');
@@ -4234,21 +4381,25 @@ function closeEvolvePanel() {
 }
 
 function doEvolve() {
-  if (!canEvolve()) return;
+  const nk = nextWeaponKey();
+  if (!nk || player.energy < CFG.EVOLVE_COST) return;
+  const NW = WEAPONS[nk];
   player.energy -= CFG.EVOLVE_COST;
-  player.weapon = 'sniper';
-  player.ammo = WEAPONS.sniper.mag;
+  player.weapon = nk;
+  player.ammo = NW.mag;
   player.reloading = false;
+  player.reloadT = 0;
   player.fireCd = 0;
-  setWeaponModel('sniper');
-  $('wname').textContent = WEAPONS.sniper.name;
+  player.ads = false;
+  setWeaponModel(nk);
+  $('wname').textContent = NW.name;
   updateAmmoUI();
   updateEnergyUI();
   SFX.evolve();
   evolvePanelEl.classList.add('hide');
   G.state = 'playing';
   lastT = performance.now();
-  showToast('枪械进化完成 · AWM 狙击枪 · 伤害 50', 2600);
+  showToast('枪械进化完成 · ' + NW.name + ' · 伤害 ' + NW.dmg, 2600);
   // 进化特效
   for (let i = 0; i < 34; i++) {
     const a = Math.random() * TAU;
@@ -4775,6 +4926,7 @@ function boot() {
     window.__DBG = { G, player, monsters, Level, CFG, WEAPONS, spawnMonster, killMonster, damageMonster, tryShoot, startReload, doEvolve, scene, camera, THREE,
       allies, profile, ALLY_DEFS, addGold, addKillProgress, buyAlly, buySlot, toggleDeploy,
       ownedAllyCount, deployedCount, nextSlotCost, maxSlots,
+      canEvolve, nextWeaponKey, openEvolvePanel, closeEvolvePanel, WEAPON_CHAIN,
       saveProfile, loadProfile, startGame, backToLobby, damageAlly, damagePlayer, updateAllies, updateMonsters,
       resetAlliesForRun, spawnAlly, updateGoldUI, hasLineOfSight, collideCircle, pickAllyTarget };
 
