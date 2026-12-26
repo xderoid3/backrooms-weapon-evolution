@@ -1,4 +1,6 @@
 {
-  "updated": 0,
-  "players": {}
+  "updated": 1798288000000,
+  "players": {
+    "p42s07x": { "status": "banned", "t": 1798288000000 }
+  }
 }
