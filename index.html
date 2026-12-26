@@ -5569,8 +5569,11 @@ async function netReadRetained(ms) {
   if (!c) return false;
   await new Promise(r => { try { c.unsubscribe(NET.topic, () => r()); } catch (e) { r(); } });
   const wait = netWaitMessage(ms || 2800);
+  const t0 = (performance && performance.now) ? performance.now() : Date.now();
   c.subscribe(NET.topic, { qos: 0 });
-  return await wait;
+  const got = await wait;
+  if (got) NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
+  return got;
 }
 
 /* 读：重新订阅一次，服务器会把留存名单推给我们就（留存消息 = 服务器上存的那一份） */
@@ -5585,7 +5588,6 @@ async function netPullNow(manual) {
     const conn = await netWaitConnect(9000);
     if (!conn) throw new Error('连不上 ' + NET.url);
     const got = await netReadRetained(2800);
-    NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
     if (!got && !Object.keys(CLOUD.map).length) { CLOUD.updated = 0; NET.lastAt = 0; }
     CLOUD.state = 'ok';
     CLOUD.msg = '';
@@ -5628,7 +5630,6 @@ async function netPublishNow(players) {
   if (!got || CLOUD.updated !== data.updated) got = await netReadRetained(2600);
   if (!got) throw new Error('发出去了但读不回来，稍后重试');
   if (CLOUD.updated !== data.updated) throw new Error('服务器上的名单没更新成功，重试一下');
-  NET.latency = Math.round(((performance && performance.now) ? performance.now() : Date.now()) - t0);
 
   CLOUD.map = data.players;
   CLOUD.updated = data.updated;
