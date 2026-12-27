@@ -351,6 +351,9 @@
   .shopRow.blue{border-color:rgba(120,170,230,.22);background:rgba(10,18,30,.5)}
   .shopRow.blue .ico{background:radial-gradient(circle at 35% 30%,#b8ddff,#1b3a55 72%);
     box-shadow:0 0 12px rgba(110,180,255,.35)}
+  .shopRow.flash{border-color:rgba(180,140,255,.24);background:rgba(18,12,30,.52)}
+  .shopRow.flash .ico{background:radial-gradient(circle at 35% 30%,#d8c2ff,#33215c 72%);
+    box-shadow:0 0 12px rgba(160,120,255,.4)}
   .slotRow{display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 10px;
     border:1px dashed rgba(150,190,230,.22);border-radius:3px}
   .slotRow .slotTxt{flex:1;text-align:left;font-size:10px;color:#7f97ad;line-height:1.6}
@@ -438,6 +441,7 @@
     <div class="sbRow" id="sbUnits">
       <button class="sbUnit" data-unit="robot">001 机械</button>
       <button class="sbUnit" data-unit="robot2">002 机械</button>
+      <button class="sbUnit" data-unit="robot3">003 flash</button>
       <button class="sbUnit" data-unit="bacteria">细菌</button>
       <button class="sbUnit" data-unit="smiler">微笑者</button>
       <button class="sbUnit" data-unit="hound">猎犬</button>
@@ -462,7 +466,7 @@
 
   <!-- ===== 开始界面 ===== -->
   <div class="screen" id="startScreen">
-    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.15</span></div>
+    <div class="kicker">LEVEL 0 · THE LOBBY · <span id="verTag">v1.16</span></div>
     <h1>后室：枪械进化<span>BACKROOMS · WEAPON EVOLUTION</span></h1>
     <p class="sub">你从现实的缝隙里掉了进来。潮湿的地毯、发黄的墙纸、<b>永不停止的日光灯嗡鸣</b>。<br>
       手里只有一把手枪——但每杀死一只实体，你就能夺取它的能量，让枪械进化。</p>
@@ -501,6 +505,17 @@
         <div class="rowBtns">
           <button class="buy" id="buy_robot2">30 金币</button>
           <button class="buy min" id="pull_robot2">撤 1</button>
+        </div>
+      </div>
+      <div class="shopRow flash" id="row_robot3">
+        <div class="ico"></div>
+        <div class="info">
+          <div class="nm">003 flash 低级机器人<em class="qty" id="qty_robot3">上阵 0 · 拥有 0</em></div>
+          <div class="ds">血量 <b style="color:#d8c2ff">200</b> · 自动手枪 1.5 发 / 0.5 秒 · 每发 20 伤害<br>每秒回 <b style="color:#d8c2ff">0.10 血</b> · 阵亡后 60 秒复活</div>
+        </div>
+        <div class="rowBtns">
+          <button class="buy" id="buy_robot3">50 金币</button>
+          <button class="buy min" id="pull_robot3">撤 1</button>
         </div>
       </div>
       <div class="slotRow">
@@ -3669,12 +3684,18 @@ const ALLY_DEFS = {
     respawn: 60, speed: 3.05, radius: 0.36, keep: 11.5, scale: 1.1, heal: { amount: 5, every: 60 },
     shell: 0x7b8ca0, plate: 0x36445a, dark: 0x2b3542, glow: 0x5fa8ff,
   },
+  robot3: {
+    key: 'robot3', tag: '003', name: 'flash 低级机器人', costGold: 50, hp: 200,
+    weapon: { name: '自动手枪', kind: 'pistol', dmg: 20, rate: 1.5, window: 0.5, mag: 12, reload: 0.75, range: 18, tracer: 0xd8c2ff },
+    respawn: 60, speed: 3.2, radius: 0.36, keep: 8.0, scale: 1.05, heal: { amount: 0.1, every: 1 },
+    shell: 0x8a76b4, plate: 0x352b50, dark: 0x241e38, glow: 0xd0a6ff,
+  },
 };
 
 const profile = {
   gold: 0, diamonds: 0, killsToDia: 0, totalGold: 0,
-  allies: { robot: 0, robot2: 0 },      // 已购买数量（同类可重复购买，可叠加）
-  deployed: { robot: 0, robot2: 0 },    // 当前上阵数量（占用装备位）
+  allies: { robot: 0, robot2: 0, robot3: 0 },      // 已购买数量（同类可重复购买，可叠加）
+  deployed: { robot: 0, robot2: 0, robot3: 0 },    // 当前上阵数量（占用装备位）
   slotsBought: 0,
   redeemed: [],                         // 已兑换过的兑换码 id
   dev: false,                           // 开发者权限（隐藏码兑换）
@@ -4003,6 +4024,32 @@ function buildAllyModel(def) {
   const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), matGlow);
   antTip.position.set(0.07, 1.632, 0.02);
   grp.add(antTip);
+
+  // 003 flash：双肩闪光灯（自带发光脸 + 肩灯），机身上有警示条
+  if (def.key === 'robot3') {
+    const lensMat = new THREE.MeshBasicMaterial({ color: def.glow });
+    const lensGlowMat = new THREE.MeshBasicMaterial({ color: def.glow, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (const s2 of [-1, 1]) {
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 12), matDark);
+      pod.rotation.x = Math.PI / 2;
+      pod.position.set(s2 * 0.212, 1.315, -0.062);
+      grp.add(pod);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.038, 16), lensMat);
+      lens.position.set(s2 * 0.212, 1.315, -0.089);
+      grp.add(lens);
+      const lg = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), lensGlowMat);
+      lg.position.copy(lens.position);
+      grp.add(lg);
+    }
+    const barMat = new THREE.MeshBasicMaterial({ color: def.glow, transparent: true, opacity: 0.55 });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.016, 0.012), barMat);
+    bar.position.set(0, 1.40, -0.02);
+    grp.add(bar);
+    // 背部散热片
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.05), matPlate);
+    fin.position.set(0, 1.16, 0.115);
+    grp.add(fin);
+  }
 
   // 002：背上弹药包，肩部更厚
   if (def.weapon.kind === 'sniper') {
@@ -5125,6 +5172,8 @@ $('buy_robot')?.addEventListener('click', () => onAllyBtn('robot'));
 $('buy_robot2')?.addEventListener('click', () => onAllyBtn('robot2'));
 $('pull_robot')?.addEventListener('click', () => { if (recallOne('robot')) SFX.pickup(); });
 $('pull_robot2')?.addEventListener('click', () => { if (recallOne('robot2')) SFX.pickup(); });
+$('buy_robot3')?.addEventListener('click', () => onAllyBtn('robot3'));
+$('pull_robot3')?.addEventListener('click', () => { if (recallOne('robot3')) SFX.pickup(); });
 $('buySlot')?.addEventListener('click', () => { if (buySlot()) SFX.pickup(); });
 $('btnEvoYes').addEventListener('click', doEvolve);
 $('btnEvoNo').addEventListener('click', closeEvolvePanel);
@@ -5903,7 +5952,7 @@ const SB = {
 
 const SB_MONS = ['bacteria', 'smiler', 'hound', 'stealer', 'moth', 'faceling'];
 const SB_UNIT_NAME = {
-  robot: '001 机械', robot2: '002 机械',
+  robot: '001 机械', robot2: '002 机械', robot3: '003 flash',
   bacteria: '细菌', smiler: '微笑者', hound: '猎犬',
   stealer: '剥皮者', moth: '死亡蛾', faceling: '无面者', erase: '橡皮',
 };
